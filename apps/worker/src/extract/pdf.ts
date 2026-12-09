@@ -1,5 +1,4 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { TextItem } from "pdfjs-dist/types/src/display/api.js";
 import type { TextUnit } from "../chunk.js";
 
 export type PageText = { page: number; text: string };
@@ -14,7 +13,10 @@ export class EncryptedPdfError extends Error {
 
 const MIN_TEXT_LENGTH = 20;
 
-const isTextItem = (item: unknown): item is TextItem => typeof item === "object" && item !== null && "str" in item;
+type TextItem = { str: string; transform: number[]; hasEOL?: boolean };
+
+const isTextItem = (item: unknown): item is TextItem =>
+  typeof item === "object" && item !== null && "str" in item && "transform" in item;
 
 const itemsToText = (items: readonly unknown[]): string => {
   let raw = "";
