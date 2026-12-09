@@ -33,6 +33,11 @@ describe("ollama embed", () => {
     await expect(provider.embed(["a"])).rejects.toThrow(/ollama.*512.*768/i);
   });
 
+  it("throws when the number of vectors differs from the number of texts", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ embeddings: [vector()] })));
+    await expect(provider.embed(["a", "b"])).rejects.toThrow(/ollama.*1.*2/i);
+  });
+
   it("throws a plain error with provider and status on HTTP failure", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("boom", { status: 503 })));
     await expect(provider.embed(["a"])).rejects.toThrow(/ollama.*503/i);

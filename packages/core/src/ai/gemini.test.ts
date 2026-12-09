@@ -49,6 +49,17 @@ describe("gemini embed", () => {
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe(KEY);
   });
 
+  it("rejects a non-numeric element", async () => {
+    const bad = { values: [...embedding().values.slice(1), "x"] };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ embeddings: [bad] })));
+    await expect(provider.embed(["a"])).rejects.toThrow(/gemini.*finite/i);
+  });
+
+  it("rejects a batch that returns the wrong number of vectors", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ embeddings: [embedding()] })));
+    await expect(provider.embed(["a", "b"])).rejects.toThrow(/gemini.*1.*2/i);
+  });
+
   it("makes no request for empty input", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
