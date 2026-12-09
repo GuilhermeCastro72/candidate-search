@@ -22,6 +22,11 @@ describe("extractPdf", () => {
     for (const line of lines) expect(line).toBe(line.replace(/\s+/g, " ").trim());
   });
 
+  it("does not double line breaks", async () => {
+    const pages = await extractPdf(await twoPagePdf());
+    expect(pages[0]?.text).not.toContain("\n\n");
+  });
+
   it("does not detach the caller's bytes", async () => {
     const bytes = await twoPagePdf();
     await extractPdf(bytes);

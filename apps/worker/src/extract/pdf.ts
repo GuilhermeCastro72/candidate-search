@@ -22,9 +22,9 @@ const itemsToText = (items: readonly unknown[]): string => {
   for (const item of items) {
     if (!isTextItem(item)) continue;
     const y = item.transform[5] ?? 0;
-    if (lastY !== null && y !== lastY) raw += "\n";
+    if (lastY !== null && y !== lastY && !raw.endsWith("\n")) raw += "\n";
     raw += item.str;
-    if (item.hasEOL) raw += "\n";
+    if (item.hasEOL && !raw.endsWith("\n")) raw += "\n";
     lastY = y;
   }
   return raw
