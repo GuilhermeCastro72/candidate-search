@@ -43,7 +43,7 @@ npm test
 
 - [x] Project setup, local database, CI
 - [x] Database schema
-- [ ] AI provider (hosted + local)
+- [x] AI provider (hosted + local)
 - [ ] PDF reading and background processing
 - [ ] Accounts and guest demo
 - [ ] Uploads
