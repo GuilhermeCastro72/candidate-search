@@ -1,0 +1,22 @@
+#!/bin/sh
+# Protects main and enforces coded branch names.
+# Enabled with: git config core.hooksPath .githooks
+#
+# Branch names: RS-<two-digit task number>-<short-kebab-name>
+#   e.g. RS-01-monorepo-scaffold, RS-08-hybrid-search
+# Work lands on main only by merging a tested feature branch
+# (git merge --no-ff RS-01-monorepo-scaffold). Merges don't run this hook.
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ]; then
+  echo "main is protected. Commit on a feature branch, test it, then merge it:" >&2
+  echo "  git switch -c RS-NN-short-name" >&2
+  exit 1
+fi
+
+if ! echo "$branch" | grep -Eq '^RS-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$'; then
+  echo "Branch '$branch' doesn't follow the naming rule RS-NN-short-name (e.g. RS-01-monorepo-scaffold)." >&2
+  echo "Rename it with: git branch -m RS-NN-short-name" >&2
+  exit 1
+fi
