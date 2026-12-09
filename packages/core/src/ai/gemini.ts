@@ -42,6 +42,7 @@ const embedBatch = async (config: GeminiConfig, texts: string[]): Promise<number
   const vectors = assertEmbeddingDims(
     "gemini",
     data.embeddings?.map((embedding) => embedding.values),
+    texts.length,
   );
   return vectors.map(l2Normalize);
 };
