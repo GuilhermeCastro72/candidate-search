@@ -1,4 +1,6 @@
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { VerbosityLevel, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { TextUnit } from "../chunk.js";
 
 export type PageText = { page: number; text: string };
@@ -17,6 +19,11 @@ export class TooManyPagesError extends Error {
 
 export const MAX_PDF_PAGES = 50;
 const MIN_TEXT_LENGTH = 20;
+
+// pdfjs in Node wants a plain directory path ending in "/" (even on Windows), not a file URL.
+const STANDARD_FONT_DATA_URL = `${path
+  .dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"))
+  .replaceAll("\\", "/")}/standard_fonts/`;
 
 type TextItem = { str: string; transform: number[]; hasEOL?: boolean };
 
@@ -46,6 +53,8 @@ export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
     data: new Uint8Array(bytes),
     disableFontFace: true,
     useSystemFonts: false,
+    standardFontDataUrl: STANDARD_FONT_DATA_URL,
+    verbosity: VerbosityLevel.ERRORS,
   });
   try {
     const doc = await task.promise;
