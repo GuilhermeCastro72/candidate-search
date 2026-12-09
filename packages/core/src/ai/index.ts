@@ -3,3 +3,4 @@ export type { AiProvider, GenerateJsonRequest, JsonTask } from "./provider.js";
 export { buildUserPrompt, parsePromptPayload } from "./prompt.js";
 export type { PromptChunk, PromptPayload } from "./prompt.js";
 export { createFakeProvider } from "./fake.js";
+export { createOllamaProvider } from "./ollama.js";
