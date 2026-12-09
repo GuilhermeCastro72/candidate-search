@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { encryptedPdf, imageOnlyPdf, twoPagePdf } from "../../test/pdfs.js";
-import { EncryptedPdfError, NoTextError, extractPdf, pdfPagesToUnits } from "./pdf.js";
+import { encryptedPdf, imageOnlyPdf, manyPagesPdf, twoPagePdf } from "../../test/pdfs.js";
+import { EncryptedPdfError, MAX_PDF_PAGES, NoTextError, TooManyPagesError, extractPdf, pdfPagesToUnits } from "./pdf.js";
 
 describe("extractPdf", () => {
   it("returns one entry per page with 1-based page numbers", async () => {
@@ -39,6 +39,17 @@ describe("extractPdf", () => {
 
   it("throws EncryptedPdfError for a password protected PDF", async () => {
     await expect(extractPdf(await encryptedPdf())).rejects.toBeInstanceOf(EncryptedPdfError);
+  });
+
+  it("rejects a PDF with more pages than the limit", async () => {
+    const error = await extractPdf(await manyPagesPdf(MAX_PDF_PAGES + 1)).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TooManyPagesError);
+    expect((error as Error).message).toContain(String(MAX_PDF_PAGES));
+  });
+
+  it("accepts a PDF at the page limit", async () => {
+    const pages = await extractPdf(await manyPagesPdf(MAX_PDF_PAGES));
+    expect(pages).toHaveLength(MAX_PDF_PAGES);
   });
 
   it("throws a plain Error for a corrupt file", async () => {

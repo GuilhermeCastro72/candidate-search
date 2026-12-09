@@ -11,6 +11,11 @@ export class EncryptedPdfError extends Error {
   override name = "EncryptedPdfError";
 }
 
+export class TooManyPagesError extends Error {
+  override name = "TooManyPagesError";
+}
+
+export const MAX_PDF_PAGES = 50;
 const MIN_TEXT_LENGTH = 20;
 
 type TextItem = { str: string; transform: number[]; hasEOL?: boolean };
@@ -44,6 +49,9 @@ export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
   });
   try {
     const doc = await task.promise;
+    if (doc.numPages > MAX_PDF_PAGES) {
+      throw new TooManyPagesError(`PDF has ${doc.numPages} pages, the limit is ${MAX_PDF_PAGES}`);
+    }
     const pages: PageText[] = [];
     for (let page = 1; page <= doc.numPages; page++) {
       const content = await (await doc.getPage(page)).getTextContent();
@@ -53,7 +61,7 @@ export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
     if (total < MIN_TEXT_LENGTH) throw new NoTextError("PDF has no extractable text");
     return pages;
   } catch (error) {
-    if (error instanceof NoTextError) throw error;
+    if (error instanceof NoTextError || error instanceof TooManyPagesError) throw error;
     if (error instanceof Error && error.name === "PasswordException") throw new EncryptedPdfError("PDF is password protected");
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`Could not read PDF: ${reason}`, { cause: error });

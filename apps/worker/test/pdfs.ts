@@ -28,3 +28,11 @@ export const encryptedPdf = (): Promise<Uint8Array> =>
   render({ userPassword: "secret", ownerPassword: "owner" }, (doc) => {
     doc.fontSize(12).text("Confidential resume text that nobody can read without the password.");
   });
+
+export const manyPagesPdf = (pages: number): Promise<Uint8Array> =>
+  render({ autoFirstPage: false }, (doc) => {
+    for (let i = 1; i <= pages; i++) {
+      doc.addPage();
+      doc.fontSize(12).text(`Page ${i} of a very long resume that goes on and on.`);
+    }
+  });
