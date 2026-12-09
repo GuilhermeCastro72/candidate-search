@@ -2,7 +2,7 @@ import { assertEmbeddings } from "./embeddings.js";
 import { CHAT_TIMEOUT_MS, EMBED_TIMEOUT_MS, fetchWithTimeout } from "./http.js";
 import { generateJsonWithRetry } from "./json.js";
 import type { ModelReply } from "./json.js";
-import type { AiProvider } from "./provider.js";
+import type { AiProvider, EmbedKind } from "./provider.js";
 
 export type OllamaConfig = { url: string; chatModel: string; embedModel: string; timeoutMs?: number };
 
@@ -23,10 +23,15 @@ const chatContent = (data: unknown): ModelReply => {
   return typeof content === "string" && content !== "" ? content : { noText: "empty message content" };
 };
 
+const NOMIC_PREFIXES = { document: "search_document: ", query: "search_query: " } as const;
+
+const withTaskPrefix = (embedModel: string, texts: string[], kind: EmbedKind): string[] =>
+  embedModel.startsWith("nomic-embed-text") ? texts.map((text) => `${NOMIC_PREFIXES[kind]}${text}`) : texts;
+
 export const createOllamaProvider = (config: OllamaConfig): AiProvider => ({
-  embed: async (texts) => {
+  embed: async (texts, kind = "document") => {
     if (texts.length === 0) return [];
-    const data = (await post(config, "/api/embed", { model: config.embedModel, input: texts }, EMBED_TIMEOUT_MS)) as { embeddings?: unknown };
+    const data = (await post(config, "/api/embed", { model: config.embedModel, input: withTaskPrefix(config.embedModel, texts, kind) }, EMBED_TIMEOUT_MS)) as { embeddings?: unknown };
     return assertEmbeddings("ollama", data.embeddings, texts.length);
   },
   generateJson: ({ system, user, schema }) =>

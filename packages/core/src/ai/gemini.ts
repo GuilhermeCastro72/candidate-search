@@ -4,7 +4,7 @@ import { AiQuotaError } from "./errors.js";
 import { CHAT_TIMEOUT_MS, EMBED_TIMEOUT_MS, fetchWithTimeout } from "./http.js";
 import { generateJsonWithRetry } from "./json.js";
 import type { ModelReply } from "./json.js";
-import type { AiProvider } from "./provider.js";
+import type { AiProvider, EmbedKind } from "./provider.js";
 
 export type GeminiConfig = { apiKey: string; chatModel: string; embedModel: string; timeoutMs?: number };
 
@@ -48,12 +48,13 @@ const post = async (config: GeminiConfig, model: string, action: string, body: u
   return response.json();
 };
 
-const embedBatch = async (config: GeminiConfig, texts: string[]): Promise<number[][]> => {
+const embedBatch = async (config: GeminiConfig, texts: string[], kind: EmbedKind): Promise<number[][]> => {
   const data = (await post(config, config.embedModel, "batchEmbedContents", {
     requests: texts.map((text) => ({
       model: `models/${config.embedModel}`,
       content: { parts: [{ text }] },
       outputDimensionality: LIMITS.embeddingDim,
+      taskType: kind === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT",
     })),
   }, EMBED_TIMEOUT_MS)) as { embeddings?: { values?: unknown }[] };
   const vectors = assertEmbeddings(
@@ -82,10 +83,10 @@ const replyText = (data: unknown): ModelReply => {
 };
 
 export const createGeminiProvider = (config: GeminiConfig): AiProvider => ({
-  embed: async (texts) => {
+  embed: async (texts, kind = "document") => {
     const vectors: number[][] = [];
     for (let start = 0; start < texts.length; start += EMBED_BATCH_SIZE) {
-      vectors.push(...(await embedBatch(config, texts.slice(start, start + EMBED_BATCH_SIZE))));
+      vectors.push(...(await embedBatch(config, texts.slice(start, start + EMBED_BATCH_SIZE), kind)));
     }
     return vectors;
   },

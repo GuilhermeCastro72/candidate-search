@@ -34,6 +34,11 @@ describe("fake embed", () => {
     expect(a1).not.toEqual(b);
   });
 
+  it("ignores the embedding kind", async () => {
+    const provider = createFakeProvider();
+    await expect(provider.embed(["React developer"], "query")).resolves.toEqual(await provider.embed(["React developer"], "document"));
+  });
+
   it("gives a zero vector when there are no tokens, and [] for no input", async () => {
     const provider = createFakeProvider();
     const [empty] = await provider.embed(["  ...  "]);
