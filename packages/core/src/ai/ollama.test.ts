@@ -52,6 +52,25 @@ describe("ollama embed", () => {
   });
 });
 
+describe("ollama embedding kinds", () => {
+  const sentInput = async (embedModel: string, kind?: "document" | "query") => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ embeddings: [vector()] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await createOllamaProvider({ url: "http://ollama.test:11434", chatModel: "c", embedModel }).embed(["hello"], kind);
+    return (JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string) as { input: string[] }).input;
+  };
+
+  it("prefixes nomic-embed-text inputs, defaulting to documents", async () => {
+    await expect(sentInput("nomic-embed-text")).resolves.toEqual(["search_document: hello"]);
+    await expect(sentInput("nomic-embed-text:v1.5", "document")).resolves.toEqual(["search_document: hello"]);
+    await expect(sentInput("nomic-embed-text", "query")).resolves.toEqual(["search_query: hello"]);
+  });
+
+  it("sends texts unchanged for other embed models", async () => {
+    await expect(sentInput("mxbai-embed-large", "query")).resolves.toEqual(["hello"]);
+  });
+});
+
 describe("ollama generateJson", () => {
   const schema = z.object({ ok: z.boolean() });
   const request = { task: "judge" as const, system: "sys", user: "usr", schema };

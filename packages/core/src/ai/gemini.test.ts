@@ -81,6 +81,22 @@ describe("gemini embed", () => {
   });
 });
 
+describe("gemini embedding kinds", () => {
+  const sentTaskTypes = async (kind?: "document" | "query") => {
+    const fetchMock = vi.fn().mockResolvedValue(json({ embeddings: [embedding()] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await provider.embed(["a"], kind);
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string) as { requests: { taskType: string }[] };
+    return body.requests.map((request) => request.taskType);
+  };
+
+  it("uses RETRIEVAL_DOCUMENT by default and RETRIEVAL_QUERY for queries", async () => {
+    await expect(sentTaskTypes()).resolves.toEqual(["RETRIEVAL_DOCUMENT"]);
+    await expect(sentTaskTypes("document")).resolves.toEqual(["RETRIEVAL_DOCUMENT"]);
+    await expect(sentTaskTypes("query")).resolves.toEqual(["RETRIEVAL_QUERY"]);
+  });
+});
+
 describe("gemini errors", () => {
   it("maps HTTP 429 to AiQuotaError", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({}, 429)));
