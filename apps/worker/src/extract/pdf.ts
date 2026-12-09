@@ -1,0 +1,64 @@
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { TextItem } from "pdfjs-dist/types/src/display/api.js";
+import type { TextUnit } from "../chunk.js";
+
+export type PageText = { page: number; text: string };
+
+export class NoTextError extends Error {
+  override name = "NoTextError";
+}
+
+export class EncryptedPdfError extends Error {
+  override name = "EncryptedPdfError";
+}
+
+const MIN_TEXT_LENGTH = 20;
+
+const isTextItem = (item: unknown): item is TextItem => typeof item === "object" && item !== null && "str" in item;
+
+const itemsToText = (items: readonly unknown[]): string => {
+  let raw = "";
+  let lastY: number | null = null;
+  for (const item of items) {
+    if (!isTextItem(item)) continue;
+    const y = item.transform[5] ?? 0;
+    if (lastY !== null && y !== lastY) raw += "\n";
+    raw += item.str;
+    if (item.hasEOL) raw += "\n";
+    lastY = y;
+  }
+  return raw
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/^\n+|\n+$/g, "");
+};
+
+export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
+  const task = getDocument({
+    data: new Uint8Array(bytes),
+    disableFontFace: true,
+    useSystemFonts: false,
+  });
+  try {
+    const doc = await task.promise;
+    const pages: PageText[] = [];
+    for (let page = 1; page <= doc.numPages; page++) {
+      const content = await (await doc.getPage(page)).getTextContent();
+      pages.push({ page, text: itemsToText(content.items) });
+    }
+    const total = pages.reduce((sum, p) => sum + p.text.trim().length, 0);
+    if (total < MIN_TEXT_LENGTH) throw new NoTextError("PDF has no extractable text");
+    return pages;
+  } catch (error) {
+    if (error instanceof NoTextError) throw error;
+    if (error instanceof Error && error.name === "PasswordException") throw new EncryptedPdfError("PDF is password protected");
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Could not read PDF: ${reason}`, { cause: error });
+  } finally {
+    await task.destroy();
+  }
+};
+
+export const pdfPagesToUnits = (pages: PageText[]): TextUnit[] =>
+  pages.map(({ page, text }) => ({ page, paragraph: null, text }));
