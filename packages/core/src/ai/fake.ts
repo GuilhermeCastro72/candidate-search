@@ -1,4 +1,5 @@
 import { LIMITS } from "@cs/shared";
+import { l2Normalize } from "./embeddings.js";
 import { AiQuotaError } from "./errors.js";
 import { parsePromptPayload } from "./prompt.js";
 import type { PromptChunk } from "./prompt.js";
@@ -26,8 +27,7 @@ const embedText = (text: string): number[] => {
     const bucket = fnv1a(token) % LIMITS.embeddingDim;
     vector[bucket] = (vector[bucket] ?? 0) + 1;
   }
-  const norm = Math.sqrt(vector.reduce((sum, x) => sum + x * x, 0));
-  return norm === 0 ? vector : vector.map((x) => x / norm);
+  return l2Normalize(vector);
 };
 
 const keywordsOf = (question: string): string[] => [
