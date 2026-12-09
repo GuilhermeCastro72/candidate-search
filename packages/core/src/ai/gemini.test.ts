@@ -1,0 +1,113 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { LIMITS } from "@cs/shared";
+import { AiFormatError, AiQuotaError } from "./errors.js";
+import { createGeminiProvider } from "./gemini.js";
+
+const KEY = "secret-key-123";
+const provider = createGeminiProvider({ apiKey: KEY, chatModel: "chat-m", embedModel: "embed-m" });
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const reply = (text: string) => json({ candidates: [{ content: { parts: [{ text }] } }] });
+const schema = z.object({ ok: z.boolean() });
+const request = { task: "judge" as const, system: "sys", user: "usr", schema };
+const embedding = (length: number = LIMITS.embeddingDim) => ({ values: new Array<number>(length).fill(3) });
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("gemini embed", () => {
+  it("batches 150 texts into 2 requests and returns unit-length vectors", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
+      const { requests } = JSON.parse(init.body as string) as { requests: unknown[] };
+      return json({ embeddings: requests.map(() => embedding()) });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const vectors = await provider.embed(Array.from({ length: 150 }, (_, i) => `text ${i}`));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(vectors).toHaveLength(150);
+    for (const vector of vectors) {
+      expect(vector).toHaveLength(LIMITS.embeddingDim);
+      expect(Math.abs(Math.hypot(...vector) - 1)).toBeLessThan(1e-6);
+    }
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/embed-m:batchEmbedContents");
+    const body = JSON.parse(init.body as string) as { requests: Record<string, unknown>[] };
+    expect(body.requests).toHaveLength(100);
+    expect(body.requests[0]).toMatchObject({
+      model: "models/embed-m",
+      content: { parts: [{ text: "text 0" }] },
+      outputDimensionality: LIMITS.embeddingDim,
+    });
+  });
+
+  it("sends the key in a header, never in the URL", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({ embeddings: [embedding()] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await provider.embed(["a"]);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).not.toContain(KEY);
+    expect(url).not.toContain("?");
+    expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe(KEY);
+  });
+
+  it("makes no request for empty input", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.embed([])).resolves.toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("names the provider and actual length for a wrong dimension", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ embeddings: [embedding(3072)] })));
+    await expect(provider.embed(["a"])).rejects.toThrow(/gemini.*3072.*768/i);
+  });
+});
+
+describe("gemini errors", () => {
+  it("maps HTTP 429 to AiQuotaError", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({}, 429)));
+    await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiQuotaError);
+  });
+
+  it("maps a RESOURCE_EXHAUSTED body on a non-429 status to AiQuotaError without retrying", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => json({ error: { status: "RESOURCE_EXHAUSTED", message: "quota" } }, 400));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.embed(["a"])).rejects.toBeInstanceOf(AiQuotaError);
+    await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiQuotaError);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("throws a plain error with the status and no key on a 500", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ error: { message: `bad key ${KEY}` } }, 500)));
+    const failure = provider.generateJson(request);
+    await expect(failure).rejects.toThrow(/gemini.*500/i);
+    await expect(failure).rejects.not.toThrow(KEY);
+    await expect(failure).rejects.not.toBeInstanceOf(AiQuotaError);
+  });
+});
+
+describe("gemini generateJson", () => {
+  it("sends system instruction, user content and JSON mime type, and parses the reply", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply('{"ok":true}'));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.generateJson(request)).resolves.toEqual({ ok: true });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/chat-m:generateContent");
+    expect(JSON.parse(init.body as string)).toEqual({
+      systemInstruction: { parts: [{ text: "sys" }] },
+      contents: [{ role: "user", parts: [{ text: "usr" }] }],
+      generationConfig: { responseMimeType: "application/json" },
+    });
+  });
+
+  it("retries once when the first output is invalid JSON", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(reply("not json")).mockResolvedValueOnce(reply('{"ok":true}'));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.generateJson(request)).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("throws AiFormatError after invalid JSON twice", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => reply("not json")));
+    await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiFormatError);
+  });
+});
