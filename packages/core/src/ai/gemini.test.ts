@@ -89,10 +89,12 @@ describe("gemini errors", () => {
 
   it("throws a plain error with the status and no key on a 500", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ error: { message: `bad key ${KEY}` } }, 500)));
-    const failure = provider.generateJson(request);
-    await expect(failure).rejects.toThrow(/gemini.*500/i);
-    await expect(failure).rejects.not.toThrow(KEY);
-    await expect(failure).rejects.not.toBeInstanceOf(AiQuotaError);
+    const failure = await provider.generateJson(request).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect(failure).not.toBeInstanceOf(AiQuotaError);
+    const { message } = failure as Error;
+    expect(message).toMatch(/HTTP 500/);
+    expect(message).not.toContain(KEY);
   });
 });
 
