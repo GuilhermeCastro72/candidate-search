@@ -1,6 +1,6 @@
 import { LIMITS } from "@cs/shared";
 
-export const assertEmbeddingDims = (provider: string, vectors: unknown, expectedCount: number): number[][] => {
+export const assertEmbeddings = (provider: string, vectors: unknown, expectedCount: number): number[][] => {
   if (!Array.isArray(vectors)) throw new Error(`${provider} returned no embeddings`);
   if (vectors.length !== expectedCount) {
     throw new Error(`${provider} returned ${vectors.length} embeddings, expected ${expectedCount}`);
