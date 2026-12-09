@@ -1,5 +1,5 @@
 {
-  "name": "resume-search",
+  "name": "candidate-search",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "test": "npm test --workspaces --if-present",
     "db:up": "docker compose up -d db",
-    "db:migrate": "npm run db:migrate --workspace @rs/core --if-present",
+    "db:migrate": "npm run db:migrate --workspace @cs/core --if-present",
     "seed": "node -e \"console.error('Not implemented yet (added in Task 9)');process.exit(1)\"",
     "eval": "node -e \"console.error('Not implemented yet (added in Task 18)');process.exit(1)\"",
     "e2e": "node -e \"console.error('Not implemented yet (added in Task 13)');process.exit(1)\""

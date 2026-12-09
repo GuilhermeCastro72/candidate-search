@@ -1,4 +1,4 @@
-# Resume Search Implementation Plan
+# Candidate Search Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node 20+, TypeScript (strict), Express 4, Drizzle ORM + drizzle-kit, Postgres 16 + pgvector, pg-boss, express-session + connect-pg-simple, bcryptjs, zod, pdfjs-dist, mammoth, Vitest, Supertest, Playwright, React 18, Vite, React Router, TanStack Query, Tailwind CSS, react-pdf, pdfkit (seed only).
 
-**Spec:** `docs/superpowers/specs/2026-12-08-resume-search-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-08-candidate-search-design.md`
 
 ## Global Constraints
 
@@ -46,7 +46,7 @@ render.yaml
 packages/shared/src/
   types.ts                      API DTOs shared by api + web
   limits.ts                     numeric limits + copy strings
-packages/core/src/              @rs/core, shared by api + worker
+packages/core/src/              @cs/core, shared by api + worker
   db/schema.ts  db/client.ts  db/migrations/   (drizzle-kit output)
   ai/provider.ts  ai/fake.ts  ai/ollama.ts  ai/gemini.ts  ai/index.ts  ai/errors.ts
   test/testDb.ts
@@ -77,12 +77,12 @@ README.md
 
 **Files:**
 - Create: `package.json`, `tsconfig.base.json`, `eslint.config.js`, `docker-compose.yml`, `.env.example`, `.gitignore`, `.github/workflows/ci.yml`
-- Create: `packages/shared/{package.json,tsconfig.json,src/index.ts,src/limits.ts,src/types.ts}`, plus a skeleton `packages/core` (`@rs/core`)
+- Create: `packages/shared/{package.json,tsconfig.json,src/index.ts,src/limits.ts,src/types.ts}`, plus a skeleton `packages/core` (`@cs/core`)
 - Create: skeleton `package.json` + `tsconfig.json` + `src/index.ts` for `apps/api`, `apps/worker`, `apps/web` (Vite React TS template)
 - Test: `packages/shared/src/limits.test.ts`
 
 **Interfaces:**
-- Produces: `@rs/shared` exporting
+- Produces: `@cs/shared` exporting
   ```ts
   export const LIMITS = { maxFileBytes: 5 * 1024 * 1024, maxResumesPerAccount: 50, questionsPerHour: 20, guestTtlHours: 24, embeddingDim: 768 } as const;
   export const COPY = { demoWarning: "Demo project. Don't upload real resumes.", aiQuota: "The demo has hit its free AI limit for now. Try again later, or run it locally with Ollama (instructions in the README).", waking: "Waking up the server…", noReadyResumes: "Upload resumes and wait for them to finish processing first.", noText: "No text found. Scanned PDFs aren't supported yet.", encrypted: "This PDF is password-protected." } as const;
@@ -90,9 +90,9 @@ README.md
 - Root scripts: `dev`, `build`, `typecheck`, `lint`, `test`, `db:up` (`docker compose up -d db`), `db:migrate`, `seed`, `eval`, `e2e`.
 
 - [ ] **Step 1:** `git init`, write root `package.json` with `"workspaces": ["apps/*", "packages/*"]`, base tsconfig (`strict: true`, `module: NodeNext` for node packages), ESLint flat config with typescript-eslint.
-- [ ] **Step 2:** `docker-compose.yml` service `db` using image `pgvector/pgvector:pg16`, port `5432`, creates databases `resume_search` and `resume_search_test` (init SQL mounted). `.env.example` lists `DATABASE_URL`, `DATABASE_URL_TEST`, `SESSION_SECRET`, `AI_PROVIDER` (`fake|ollama|gemini`), `GEMINI_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBED_MODEL`, `OLLAMA_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL` (default `nomic-embed-text`), `RUN_WORKER_IN_PROCESS`, `WEB_ORIGIN`.
+- [ ] **Step 2:** `docker-compose.yml` service `db` using image `pgvector/pgvector:pg16`, port `5432`, creates databases `candidate_search` and `candidate_search_test` (init SQL mounted). `.env.example` lists `DATABASE_URL`, `DATABASE_URL_TEST`, `SESSION_SECRET`, `AI_PROVIDER` (`fake|ollama|gemini`), `GEMINI_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBED_MODEL`, `OLLAMA_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL` (default `nomic-embed-text`), `RUN_WORKER_IN_PROCESS`, `WEB_ORIGIN`.
 - [ ] **Step 3: Write failing test** `limits.test.ts`: `expect(LIMITS.maxFileBytes).toBe(5242880)`, `expect(LIMITS.embeddingDim).toBe(768)`, `expect(COPY.demoWarning).toBe("Demo project. Don't upload real resumes.")`.
-- [ ] **Step 4:** Run `npm test -w @rs/shared` → FAIL (module missing). Implement `limits.ts` as above; re-run → PASS.
+- [ ] **Step 4:** Run `npm test -w @cs/shared` → FAIL (module missing). Implement `limits.ts` as above; re-run → PASS.
 - [ ] **Step 5:** `ci.yml`: on push/PR, Node 20, service container `pgvector/pgvector:pg16`, steps `npm ci`, `npm run lint`, `npm run typecheck`, `npm run db:migrate`, `npm test`. Env `AI_PROVIDER=fake`.
 - [ ] **Step 6:** Run `npm run typecheck && npm run lint && npm test` → all pass.
 - [ ] **Step 7: Commit** `chore: scaffold monorepo, shared limits, CI`
@@ -120,7 +120,7 @@ README.md
 
 - [ ] **Step 1:** Write `schema.ts`. Migration 0000 begins with `CREATE EXTENSION IF NOT EXISTS vector;`. Use a Drizzle `customType` for `vector(768)` and for the generated `tsvector` column (hand-edit the generated SQL if drizzle-kit can't express `GENERATED ALWAYS`).
 - [ ] **Step 2: Write failing test** `schema.test.ts`: after `resetTestDb()`, insert user → role → resume → chunk with a 768-length embedding; `select tsv @@ websearch_to_tsquery('english','kubernetes')` on a chunk with text `"Ran Kubernetes in production"` returns true; deleting the role removes the chunk (cascade).
-- [ ] **Step 3:** `npm run db:up && npm run db:migrate` (against both DBs) then `npm test -w @rs/core -- schema` → PASS.
+- [ ] **Step 3:** `npm run db:up && npm run db:migrate` (against both DBs) then `npm test -w @cs/core -- schema` → PASS.
 - [ ] **Step 4: Commit** `feat(db): schema with pgvector chunks and full-text index`
 
 ---
@@ -189,7 +189,7 @@ README.md
 - Test: `apps/worker/src/processResume.test.ts`
 
 **Interfaces:**
-- Consumes: `extractPdf`, `chunkPages` (Task 4); `AiProvider`, `AiQuotaError` (Task 3); `Db` schema (Task 2). Both apps import DB and AI from `@rs/core` (Tasks 2–3), never from each other.
+- Consumes: `extractPdf`, `chunkPages` (Task 4); `AiProvider`, `AiQuotaError` (Task 3); `Db` schema (Task 2). Both apps import DB and AI from `@cs/core` (Tasks 2–3), never from each other.
 - Produces:
   ```ts
   export const QUEUE = { processResume: 'process-resume', cleanupGuests: 'cleanup-guests' } as const;
@@ -235,7 +235,7 @@ README.md
 
 **Interfaces:**
 - Consumes: `requireUser`, `QUEUE.processResume`, `LIMITS`.
-- Produces (DTOs in `@rs/shared/types.ts`):
+- Produces (DTOs in `@cs/shared/types.ts`):
   ```ts
   export type RoleDto = { id: string; title: string; isDemo: boolean; resumeCount: number; readOnly: boolean };
   export type ResumeDto = { id: string; roleId: string; fileName: string; candidateName: string | null; status: 'queued'|'processing'|'ready'|'failed'; failureReason: string | null; pageCount: number | null };
@@ -273,7 +273,7 @@ README.md
   export type CandidateAnswer = { answer: string; citations: Citation[] };
   export const answerCandidateQuestion = (deps, resumeId: string, question: string): Promise<CandidateAnswer>;
   ```
-  (`RoleAnswer`, `CandidateResult`, `Citation`, `CandidateAnswer` also exported from `@rs/shared/types.ts`.)
+  (`RoleAnswer`, `CandidateResult`, `Citation`, `CandidateAnswer` also exported from `@cs/shared/types.ts`.)
 - `searchResume`: keyword list = top `k` by `ts_rank(tsv, websearch_to_tsquery('english', q))` where it matches; vector list = top `k` by `embedding <=> qEmbedding`; merge with `rrfMerge`; return top `k`.
 - `answerRoleQuestion`: embed the question once; for each `ready` resume run `searchResume`; skip the LLM call when no chunk has `keywordHit` and max `similarity < MIN_SIMILARITY` (env, default `0.25`; counts as checked, not a match); else `generateJson({task:'judge'})` with schema `{ match: boolean; reason: string; citations: {chunkId: string; quote: string}[] }`. Run with concurrency 4 (`p-limit`). Any `AiQuotaError` aborts the whole call (rethrow). `AiFormatError` on one candidate → `uncheckedCount++`. Keep a candidate only if `match && validateCitations(...).length > 0`. Order kept candidates by: has keyword hit first, then best similarity. Zero ready resumes → `HttpError(409, 'NO_READY_RESUMES', COPY.noReadyResumes)`.
 - `validateCitations`: keep a citation iff `chunkId` is in `sent` and the quote, after collapsing whitespace and lowercasing, is a substring of that chunk's normalized text and is ≥ 12 chars; dedupe by chunkId; attach `page`/`paragraph` from the chunk.
@@ -381,7 +381,7 @@ README.md
 - Create: `render.yaml`, `apps/web/vercel.json`, `.github/workflows/keep-warm.yml`, `README.md`, `docs/architecture.md` (mermaid diagram)
 
 **Interfaces:**
-- `render.yaml`: one free web service, build `npm ci && npm run build -w @rs/core -w api -w worker`, start `npm run db:migrate && node apps/api/dist/server.js`, env `RUN_WORKER_IN_PROCESS=true`, `NODE_ENV=production`, health check `/api/health`. Secrets (`DATABASE_URL`, `SESSION_SECRET`, `GEMINI_API_KEY`) marked `sync: false`.
+- `render.yaml`: one free web service, build `npm ci && npm run build -w @cs/core -w api -w worker`, start `npm run db:migrate && node apps/api/dist/server.js`, env `RUN_WORKER_IN_PROCESS=true`, `NODE_ENV=production`, health check `/api/health`. Secrets (`DATABASE_URL`, `SESSION_SECRET`, `GEMINI_API_KEY`) marked `sync: false`.
 - `vercel.json`: rewrite `/api/:path*` → `https://<render-service>.onrender.com/api/:path*` and SPA fallback `/(.*)` → `/index.html`. Same-origin through the rewrite means the session cookie is first-party (avoids third-party-cookie blocking); keep `sameSite: 'lax'`.
 - `keep-warm.yml`: `schedule: cron '*/10 7-23 * * *'` + `workflow_dispatch`, `curl -fsS $KEEP_WARM_URL/api/health` (URL from repo variable).
 - README sections: one-line pitch, live demo link + "Try as guest", GIF/screenshots, features, **Why it doesn't rank candidates**, architecture diagram, **Hybrid search** and **Per-candidate checking** decisions, **Swappable AI provider / run fully local with Ollama** (step-by-step: install Ollama, pull a chat model and `nomic-embed-text`, set env, `npm run db:up && npm run db:migrate && npm run seed && npm run dev`), **Running for $0** (and how it would split API/worker on paid hosting), testing, `COPY.demoWarning`.

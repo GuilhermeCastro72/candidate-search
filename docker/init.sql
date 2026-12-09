@@ -1,1 +1,1 @@
-CREATE DATABASE resume_search_test;
+CREATE DATABASE candidate_search_test;

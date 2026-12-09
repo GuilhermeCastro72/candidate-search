@@ -1,4 +1,4 @@
-# Resume Search: Design
+# Candidate Search: Design
 
 Date: 2026-12-08
 Status: Approved to build (developer handed remaining calls to the builder)

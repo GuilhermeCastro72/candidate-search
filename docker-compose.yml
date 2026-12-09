@@ -6,12 +6,12 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: resume_search
+      POSTGRES_DB: candidate_search
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d resume_search"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d candidate_search"]
       interval: 5s
       timeout: 5s
       retries: 10
