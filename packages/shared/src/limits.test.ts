@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { COPY, LIMITS } from "./limits.js";
+
+describe("LIMITS", () => {
+  it("matches the spec", () => {
+    expect(LIMITS).toEqual({
+      maxFileBytes: 5242880,
+      maxResumesPerAccount: 50,
+      questionsPerHour: 20,
+      guestTtlHours: 24,
+      embeddingDim: 768,
+    });
+  });
+});
+
+describe("COPY", () => {
+  it("matches the spec word for word", () => {
+    expect(COPY).toEqual({
+      demoWarning: "Demo project. Don't upload real resumes.",
+      aiQuota:
+        "The demo has hit its free AI limit for now. Try again later, or run it locally with Ollama (instructions in the README).",
+      waking: "Waking up the server…",
+      noReadyResumes: "Upload resumes and wait for them to finish processing first.",
+      noText: "No text found. Scanned PDFs aren't supported yet.",
+      encrypted: "This PDF is password-protected.",
+    });
+  });
+});

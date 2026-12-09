@@ -41,7 +41,7 @@ npm test
 
 ## Status
 
-- [ ] Project setup, local database, CI
+- [x] Project setup, local database, CI
 - [ ] Database schema
 - [ ] AI provider (hosted + local)
 - [ ] PDF reading and background processing
