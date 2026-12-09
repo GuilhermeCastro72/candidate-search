@@ -56,7 +56,11 @@ export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`Could not read PDF: ${reason}`, { cause: error });
   } finally {
-    await task.destroy();
+    try {
+      await task.destroy();
+    } catch {
+      // Cleanup failures must not hide the extraction result or its error.
+    }
   }
 };
 
