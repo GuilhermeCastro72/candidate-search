@@ -1,5 +1,6 @@
 import { assertEmbeddings } from "./embeddings.js";
 import { generateJsonWithRetry } from "./json.js";
+import type { ModelReply } from "./json.js";
 import type { AiProvider } from "./provider.js";
 
 export type OllamaConfig = { url: string; chatModel: string; embedModel: string };
@@ -14,10 +15,9 @@ const post = async (config: OllamaConfig, path: string, body: unknown): Promise<
   return response.json();
 };
 
-const chatContent = (data: unknown): string => {
+const chatContent = (data: unknown): ModelReply => {
   const content = (data as { message?: { content?: unknown } } | null)?.message?.content;
-  if (typeof content !== "string") throw new Error("ollama chat response had no message content");
-  return content;
+  return typeof content === "string" && content !== "" ? content : { noText: "empty message content" };
 };
 
 export const createOllamaProvider = (config: OllamaConfig): AiProvider => ({

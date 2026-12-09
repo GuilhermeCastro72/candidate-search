@@ -14,11 +14,15 @@ const parseOnce = <T>(raw: string, schema: z.ZodType<T>): { value: T } | { probl
   return { problem: `schema mismatch (${issues.join("; ")})` };
 };
 
-/** Calls the model, parses and validates; retries once on bad output. Errors thrown by callModel (e.g. quota) propagate untouched. */
-export const generateJsonWithRetry = async <T>(callModel: () => Promise<string>, schema: z.ZodType<T>): Promise<T> => {
+/** The model's text, or a description of why it produced none (e.g. a safety block). */
+export type ModelReply = string | { noText: string };
+
+/** Calls the model, parses and validates; retries once on bad or missing output. Errors thrown by callModel (e.g. quota) propagate untouched. */
+export const generateJsonWithRetry = async <T>(callModel: () => Promise<ModelReply>, schema: z.ZodType<T>): Promise<T> => {
   let problem = "";
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const outcome = parseOnce(await callModel(), schema);
+    const reply = await callModel();
+    const outcome = typeof reply === "string" ? parseOnce(reply, schema) : { problem: `model returned no text (${reply.noText})` };
     if ("value" in outcome) return outcome.value;
     problem = outcome.problem;
   }

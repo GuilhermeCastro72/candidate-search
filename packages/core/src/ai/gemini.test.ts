@@ -119,6 +119,23 @@ describe("gemini generateJson", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("retries once when the reply has no candidates, then resolves", async () => {
+    const blocked = json({ promptFeedback: { blockReason: "SAFETY" } });
+    const fetchMock = vi.fn().mockResolvedValueOnce(blocked).mockResolvedValueOnce(reply('{"ok":true}'));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.generateJson(request)).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("throws AiFormatError naming the block reason when there is never any text", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => json({ promptFeedback: { blockReason: "SAFETY" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const failure = provider.generateJson(request);
+    await expect(failure).rejects.toBeInstanceOf(AiFormatError);
+    await expect(failure).rejects.toThrow(/no text.*SAFETY/);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("throws AiFormatError after invalid JSON twice", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => reply("not json")));
     await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiFormatError);

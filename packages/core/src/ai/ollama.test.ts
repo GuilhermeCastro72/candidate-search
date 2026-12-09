@@ -65,6 +65,17 @@ describe("ollama generateJson", () => {
     });
   });
 
+  it("retries when the reply has no message content, then throws AiFormatError if it persists", async () => {
+    const empty = async () => jsonResponse({ message: {} });
+    const fetchMock = vi.fn().mockImplementationOnce(empty).mockResolvedValueOnce(jsonResponse({ message: { content: '{"ok":true}' } }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(provider.generateJson(request)).resolves.toEqual({ ok: true });
+    const always = vi.fn().mockImplementation(empty);
+    vi.stubGlobal("fetch", always);
+    await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiFormatError);
+    expect(always).toHaveBeenCalledTimes(2);
+  });
+
   it("throws AiFormatError after malformed JSON twice", async () => {
     const fetchMock = vi.fn().mockImplementation(async () => jsonResponse({ message: { content: "nope" } }));
     vi.stubGlobal("fetch", fetchMock);
