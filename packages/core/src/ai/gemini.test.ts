@@ -12,6 +12,14 @@ const schema = z.object({ ok: z.boolean() });
 const request = { task: "judge" as const, system: "sys", user: "usr", schema };
 const embedding = (length: number = LIMITS.embeddingDim) => ({ values: new Array<number>(length).fill(3) });
 
+const hangingFetch = () =>
+  vi.fn().mockImplementation(
+    (_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      }),
+  );
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("gemini embed", () => {
@@ -139,5 +147,16 @@ describe("gemini generateJson", () => {
   it("throws AiFormatError after invalid JSON twice", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => reply("not json")));
     await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiFormatError);
+  });
+});
+
+describe("gemini timeouts", () => {
+  it("fails with a clear error and no key when a request hangs past the deadline", async () => {
+    vi.stubGlobal("fetch", hangingFetch());
+    const quick = createGeminiProvider({ apiKey: KEY, chatModel: "chat-m", embedModel: "embed-m", timeoutMs: 20 });
+    const failure = (await quick.embed(["a"]).catch((error: unknown) => error)) as Error;
+    expect(failure.message).toBe("gemini request to models/embed-m:batchEmbedContents timed out after 0.02s");
+    expect(failure.message).not.toContain(KEY);
+    await expect(quick.generateJson(request)).rejects.toThrow(/chat-m:generateContent timed out/);
   });
 });
