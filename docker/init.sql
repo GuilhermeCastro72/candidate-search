@@ -1,1 +1,0 @@
-CREATE DATABASE candidate_search_test;
