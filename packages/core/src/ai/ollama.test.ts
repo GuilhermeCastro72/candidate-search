@@ -8,6 +8,14 @@ const jsonResponse = (body: unknown, status = 200) => new Response(JSON.stringif
 const provider = createOllamaProvider({ url: "http://ollama.test:11434", chatModel: "chat-m", embedModel: "embed-m" });
 const vector = (length: number = LIMITS.embeddingDim) => new Array<number>(length).fill(0.5);
 
+const hangingFetch = () =>
+  vi.fn().mockImplementation(
+    (_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      }),
+  );
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("ollama embed", () => {
@@ -81,5 +89,14 @@ describe("ollama generateJson", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(provider.generateJson(request)).rejects.toBeInstanceOf(AiFormatError);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("ollama timeouts", () => {
+  it("fails with a clear error when a request hangs past the deadline", async () => {
+    vi.stubGlobal("fetch", hangingFetch());
+    const quick = createOllamaProvider({ url: "http://ollama.test:11434", chatModel: "c", embedModel: "e", timeoutMs: 20 });
+    await expect(quick.embed(["a"])).rejects.toThrow("ollama request to /api/embed timed out after 0.02s");
+    await expect(quick.generateJson({ task: "name", system: "", user: "", schema: z.unknown() })).rejects.toThrow(/\/api\/chat timed out/);
   });
 });
