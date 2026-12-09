@@ -3,6 +3,8 @@ import { createGeminiProvider } from "./gemini.js";
 import { createOllamaProvider } from "./ollama.js";
 import type { AiProvider } from "./provider.js";
 
+const bareModelName = (model: string): string => model.replace(/^models\//, "");
+
 const requireVars = (env: NodeJS.ProcessEnv, names: string[]): Record<string, string> => {
   const missing = names.filter((name) => !env[name]);
   if (missing.length > 0) throw new Error(`Missing environment variable(s): ${missing.join(", ")}`);
@@ -28,8 +30,8 @@ export const getAiProvider = (env: NodeJS.ProcessEnv): AiProvider => {
       const vars = requireVars(env, ["GEMINI_API_KEY", "GEMINI_CHAT_MODEL", "GEMINI_EMBED_MODEL"]);
       return createGeminiProvider({
         apiKey: vars.GEMINI_API_KEY as string,
-        chatModel: vars.GEMINI_CHAT_MODEL as string,
-        embedModel: vars.GEMINI_EMBED_MODEL as string,
+        chatModel: bareModelName(vars.GEMINI_CHAT_MODEL as string),
+        embedModel: bareModelName(vars.GEMINI_EMBED_MODEL as string),
       });
     }
     default:

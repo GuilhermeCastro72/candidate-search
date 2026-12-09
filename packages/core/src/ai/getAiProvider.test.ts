@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { getAiProvider } from "./getAiProvider.js";
 
 const env = (values: Record<string, string>): NodeJS.ProcessEnv => values as NodeJS.ProcessEnv;
@@ -25,6 +26,23 @@ describe("getAiProvider", () => {
     expect(() =>
       getAiProvider(env({ AI_PROVIDER: "gemini", GEMINI_API_KEY: "k", GEMINI_CHAT_MODEL: "c", GEMINI_EMBED_MODEL: "e" })),
     ).not.toThrow();
+  });
+
+  it("strips a leading models/ from Gemini model names", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ embeddings: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = getAiProvider(
+      env({ AI_PROVIDER: "gemini", GEMINI_API_KEY: "k", GEMINI_CHAT_MODEL: "models/chat-x", GEMINI_EMBED_MODEL: "models/embed-y" }),
+    );
+    await provider.embed(["a"]).catch(() => undefined);
+    await provider.generateJson({ task: "name", system: "", user: "", schema: z.unknown() }).catch(() => undefined);
+    const urls = fetchMock.mock.calls.map((call) => (call as [string])[0]);
+    expect(urls).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/embed-y:batchEmbedContents",
+      "https://generativelanguage.googleapis.com/v1beta/models/chat-x:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/chat-x:generateContent",
+    ]);
+    vi.unstubAllGlobals();
   });
 
   it("requires OLLAMA_CHAT_MODEL for ollama", () => {
