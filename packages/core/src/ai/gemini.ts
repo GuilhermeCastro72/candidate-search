@@ -1,5 +1,5 @@
 import { LIMITS } from "@cs/shared";
-import { assertEmbeddingDims, l2Normalize } from "./embeddings.js";
+import { assertEmbeddings, l2Normalize } from "./embeddings.js";
 import { AiQuotaError } from "./errors.js";
 import { generateJsonWithRetry } from "./json.js";
 import type { AiProvider } from "./provider.js";
@@ -39,7 +39,7 @@ const embedBatch = async (config: GeminiConfig, texts: string[]): Promise<number
       outputDimensionality: LIMITS.embeddingDim,
     })),
   })) as { embeddings?: { values?: unknown }[] };
-  const vectors = assertEmbeddingDims(
+  const vectors = assertEmbeddings(
     "gemini",
     data.embeddings?.map((embedding) => embedding.values),
     texts.length,

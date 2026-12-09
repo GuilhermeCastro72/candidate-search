@@ -1,4 +1,4 @@
-import { assertEmbeddingDims } from "./embeddings.js";
+import { assertEmbeddings } from "./embeddings.js";
 import { generateJsonWithRetry } from "./json.js";
 import type { AiProvider } from "./provider.js";
 
@@ -24,7 +24,7 @@ export const createOllamaProvider = (config: OllamaConfig): AiProvider => ({
   embed: async (texts) => {
     if (texts.length === 0) return [];
     const data = (await post(config, "/api/embed", { model: config.embedModel, input: texts })) as { embeddings?: unknown };
-    return assertEmbeddingDims("ollama", data.embeddings, texts.length);
+    return assertEmbeddings("ollama", data.embeddings, texts.length);
   },
   generateJson: ({ system, user, schema }) =>
     generateJsonWithRetry(async () => {
