@@ -2,6 +2,7 @@ import { LIMITS } from "@cs/shared";
 import { assertEmbeddings, l2Normalize } from "./embeddings.js";
 import { AiQuotaError } from "./errors.js";
 import { generateJsonWithRetry } from "./json.js";
+import type { ModelReply } from "./json.js";
 import type { AiProvider } from "./provider.js";
 
 export type GeminiConfig = { apiKey: string; chatModel: string; embedModel: string };
@@ -47,10 +48,21 @@ const embedBatch = async (config: GeminiConfig, texts: string[]): Promise<number
   return vectors.map(l2Normalize);
 };
 
-const replyText = (data: unknown): string => {
-  const text = (data as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] } | null)?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (typeof text !== "string") throw new Error("gemini response had no text candidate");
-  return text;
+type GenerateResponse = {
+  candidates?: { content?: { parts?: { text?: unknown }[] }; finishReason?: unknown }[];
+  promptFeedback?: { blockReason?: unknown };
+} | null;
+
+const replyText = (data: unknown): ModelReply => {
+  const response = data as GenerateResponse;
+  const candidate = response?.candidates?.[0];
+  const text = candidate?.content?.parts?.[0]?.text;
+  if (typeof text === "string" && text !== "") return text;
+  const reasons = [
+    response?.promptFeedback?.blockReason === undefined ? "" : `blockReason ${String(response.promptFeedback.blockReason)}`,
+    candidate?.finishReason === undefined ? "" : `finishReason ${String(candidate.finishReason)}`,
+  ].filter((reason) => reason !== "");
+  return { noText: reasons.join(", ") || "no candidates" };
 };
 
 export const createGeminiProvider = (config: GeminiConfig): AiProvider => ({
