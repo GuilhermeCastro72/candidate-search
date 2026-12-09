@@ -11,16 +11,24 @@ export type GeminiConfig = { apiKey: string; chatModel: string; embedModel: stri
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 const EMBED_BATCH_SIZE = 100;
 
-const isQuotaBody = async (response: Response): Promise<boolean> => {
+type ErrorBody = { error?: { status?: unknown; message?: unknown } } | null;
+
+const readErrorBody = async (response: Response): Promise<ErrorBody> => {
   try {
-    const body = (await response.json()) as { error?: { status?: unknown } } | null;
-    return body?.error?.status === "RESOURCE_EXHAUSTED";
+    return (await response.json()) as ErrorBody;
   } catch {
-    return false;
+    return null;
   }
 };
 
-const post = async (config: GeminiConfig, path: string, body: unknown, defaultTimeoutMs: number): Promise<unknown> => {
+const failureMessage = (config: GeminiConfig, model: string, status: number, body: ErrorBody): string => {
+  const detail = body?.error?.message;
+  const base = `gemini request for ${model} failed with HTTP ${status}`;
+  return typeof detail === "string" && detail !== "" ? `${base}: ${detail.replaceAll(config.apiKey, "[redacted]")}` : base;
+};
+
+const post = async (config: GeminiConfig, model: string, action: string, body: unknown, defaultTimeoutMs: number): Promise<unknown> => {
+  const path = `models/${model}:${action}`;
   const response = await fetchWithTimeout(
     "gemini",
     path,
@@ -33,14 +41,15 @@ const post = async (config: GeminiConfig, path: string, body: unknown, defaultTi
     config.timeoutMs ?? defaultTimeoutMs,
   );
   if (!response.ok) {
-    if (response.status === 429 || (await isQuotaBody(response))) throw new AiQuotaError("Gemini quota exhausted");
-    throw new Error(`gemini request failed with HTTP ${response.status}`);
+    const errorBody = await readErrorBody(response);
+    if (response.status === 429 || errorBody?.error?.status === "RESOURCE_EXHAUSTED") throw new AiQuotaError("Gemini quota exhausted");
+    throw new Error(failureMessage(config, model, response.status, errorBody));
   }
   return response.json();
 };
 
 const embedBatch = async (config: GeminiConfig, texts: string[]): Promise<number[][]> => {
-  const data = (await post(config, `models/${config.embedModel}:batchEmbedContents`, {
+  const data = (await post(config, config.embedModel, "batchEmbedContents", {
     requests: texts.map((text) => ({
       model: `models/${config.embedModel}`,
       content: { parts: [{ text }] },
@@ -82,7 +91,7 @@ export const createGeminiProvider = (config: GeminiConfig): AiProvider => ({
   },
   generateJson: ({ system, user, schema }) =>
     generateJsonWithRetry(async () => {
-      const data = await post(config, `models/${config.chatModel}:generateContent`, {
+      const data = await post(config, config.chatModel, "generateContent", {
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
         generationConfig: { responseMimeType: "application/json" },

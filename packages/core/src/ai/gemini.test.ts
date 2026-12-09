@@ -106,6 +106,22 @@ describe("gemini errors", () => {
   });
 });
 
+describe("gemini error details", () => {
+  it("includes the model and Google's error message", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => json({ error: { status: "NOT_FOUND", message: "model is not found" } }, 404)));
+    await expect(provider.generateJson(request)).rejects.toThrow("gemini request for chat-m failed with HTTP 404: model is not found");
+    await expect(provider.embed(["a"])).rejects.toThrow("gemini request for embed-m failed with HTTP 404: model is not found");
+  });
+
+  it("omits the detail when the body has no message and redacts the key if echoed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response("<html>", { status: 502 })));
+    await expect(provider.generateJson(request)).rejects.toThrow(/^gemini request for chat-m failed with HTTP 502$/);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => json({ error: { message: `key ${KEY} invalid` } }, 403)));
+    const failure = (await provider.generateJson(request).catch((error: unknown) => error)) as Error;
+    expect(failure.message).toMatch(/HTTP 403: key \[redacted\] invalid/);
+  });
+});
+
 describe("gemini generateJson", () => {
   it("sends system instruction, user content and JSON mime type, and parses the reply", async () => {
     const fetchMock = vi.fn().mockResolvedValue(reply('{"ok":true}'));
