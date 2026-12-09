@@ -39,16 +39,15 @@ const chunkEnd = (text: string, start: number, size: number): number => {
 };
 
 const nextStart = (text: string, start: number, end: number, overlap: number): number => {
-  let next = Math.max(end - overlap, start + 1);
-  if (!isSpace(text[next - 1]) && !isSpace(text[next])) {
-    for (let i = next; i < end; i++) {
-      if (isSpace(text[i])) {
-        next = i;
-        break;
-      }
-    }
+  const afterChunk = skipSpaces(text, end);
+  const from = end - overlap;
+  if (from <= start) return afterChunk;
+  if (isSpace(text[from - 1])) return skipSpaces(text, from);
+  for (let i = from; i < end; i++) {
+    if (isSpace(text[i])) return skipSpaces(text, i);
   }
-  return skipSpaces(text, next);
+  // No word start in the overlap window. Unbroken text is cut mid-word; otherwise continue without overlap.
+  return isSpace(text[end]) ? afterChunk : from;
 };
 
 export const chunkPages = (units: TextUnit[], opts: ChunkOptions = {}): ChunkDraft[] => {

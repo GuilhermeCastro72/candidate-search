@@ -90,4 +90,35 @@ describe("chunkPages", () => {
   ])("rejects invalid options %j", (opts) => {
     expect(() => chunkPages([unit("text")], opts)).toThrow();
   });
+
+  it("does not emit a duplicate fragment when the first word is shorter than the overlap", () => {
+    const run = "x".repeat(900);
+    const chunks = chunkPages([unit("ab " + run)]);
+    expect(chunks.map((c) => c.text)).toEqual(["ab", ...chunks.slice(1).map((c) => c.text)]);
+    expect(chunks[1]?.charStart).toBe(3);
+    expect(chunks.some((c) => c.text === "b")).toBe(false);
+  });
+
+  it("starts at the next word when the previous chunk ends on a word longer than the overlap", () => {
+    const text = "a".repeat(700) + " " + "w".repeat(150) + " tail words follow here";
+    const chunks = chunkPages([unit(text)], { size: 800, overlap: 100 });
+    for (const c of chunks.slice(1)) expect(text[c.charStart - 1]).toBe(" ");
+    expect(chunks[1]?.text.startsWith("w")).toBe(true);
+  });
+
+  it("always advances and starts on word starts for generated texts", () => {
+    const lengths = [1, 3, 7, 40, 100];
+    for (let seed = 1; seed <= 40; seed++) {
+      let text = "";
+      for (let i = 0; text.length < 3000; i++) text += "q".repeat(lengths[(seed * 7 + i * 3) % lengths.length] ?? 1) + (i % 5 === 0 ? "  " : " ");
+      const chunks = chunkPages([unit(text)], { size: 120, overlap: 30 });
+      for (let i = 1; i < chunks.length; i++) {
+        const c = chunks[i];
+        const prev = chunks[i - 1];
+        expect(c && prev && c.charStart > prev.charStart).toBe(true);
+        expect(text[(c?.charStart ?? 0) - 1]).toMatch(/\s/);
+      }
+      for (const c of chunks) expect(text.slice(c.charStart, c.charEnd)).toBe(c.text);
+    }
+  });
 });
