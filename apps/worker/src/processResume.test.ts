@@ -1,4 +1,4 @@
-import { AiFormatError, chunks, createFakeProvider, resumeFiles } from "@cs/core";
+import { AiFormatError, AiQuotaError, chunks, createFakeProvider, resumeFiles } from "@cs/core";
 import type { AiProvider, Db } from "@cs/core";
 import { closeTestDb, resetTestDb } from "@cs/core/testing";
 import { COPY, LIMITS } from "@cs/shared";
@@ -197,6 +197,24 @@ describe("processResume", () => {
       vi.unstubAllEnvs();
     }
     expect((await loadResume(db, id)).status).toBe("processing");
+  });
+
+  it("does not embed anything when the name request hits the quota", async () => {
+    const id = await seedResume(db, { bytes: await twoPagePdf() });
+    let embedCalls = 0;
+    const stub: AiProvider = {
+      embed: async (texts) => {
+        embedCalls += 1;
+        return ai.embed(texts);
+      },
+      generateJson: async () => {
+        throw new AiQuotaError();
+      },
+    };
+
+    await expect(processResume({ db, ai: stub }, id)).rejects.toBeInstanceOf(AiQuotaError);
+
+    expect(embedCalls).toBe(0);
   });
 
   it("leaves no partial chunks when storing them fails", async () => {
