@@ -14,7 +14,7 @@ const EMBED_BATCH_SIZE = 32;
 const NAME_SAMPLE_CHARS = 1500;
 const NAME_INSTRUCTIONS =
   'Return the candidate\'s full name from the start of this resume, or null if there is none. Respond with JSON: {"name": "<full name>"} or {"name": null}.';
-const nameSchema = z.object({ name: z.string().trim().min(1).nullable() });
+const nameSchema = z.object({ name: z.string().trim().min(1).max(120).nullable() });
 
 const extractUnits = async (mimeType: string, bytes: Uint8Array): Promise<TextUnit[]> => {
   // Add new file types here, e.g. DOCX in a later task.
