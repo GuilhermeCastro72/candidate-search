@@ -13,8 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cs/core": "^0.0.0",
     "@cs/shared": "^0.0.0",
-    "pdfjs-dist": "^6.5.438"
+    "drizzle-orm": "^0.45.4",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/pdfkit": "^0.17.7",
