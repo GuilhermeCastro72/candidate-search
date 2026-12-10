@@ -173,6 +173,18 @@ describe("processResume", () => {
       expect(await loadResume(db, id)).toMatchObject({ status: "ready", candidateName: "grace-hopper" });
     });
 
+    it("falls back to the file name when the AI returns an over-long name", async () => {
+      const id = await seedResume(db, { bytes: await twoPagePdf(), fileName: "grace-hopper.pdf" });
+      // Providers validate against the schema and throw AiFormatError once their retry fails.
+      const stub = withName(async ({ schema }) => {
+        const result = schema.safeParse({ name: "A".repeat(200) });
+        if (!result.success) throw new AiFormatError("name failed validation");
+        return result.data;
+      });
+      await processResume({ db, ai: stub }, id);
+      expect(await loadResume(db, id)).toMatchObject({ status: "ready", candidateName: "grace-hopper" });
+    });
+
     it("asks about the first 1500 characters only", async () => {
       const id = await seedResume(db, { bytes: await manyPagesPdf(40) });
       const requests: { task: string; user: string }[] = [];
