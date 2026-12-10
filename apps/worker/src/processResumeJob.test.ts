@@ -23,7 +23,7 @@ describe("handleProcessResumeJob", () => {
     expect((await loadResume(db, id)).status).toBe("ready");
   });
 
-  it("puts the resume back in the queue and rethrows on a non-final quota failure", async () => {
+  it("puts the resume back in the queue with the quota message and rethrows on a non-final quota failure", async () => {
     const id = await seedResume(db, { bytes: await twoPagePdf() });
     vi.stubEnv("FAKE_AI_QUOTA", "1");
 
@@ -31,7 +31,7 @@ describe("handleProcessResumeJob", () => {
       name: "AiQuotaError",
     });
 
-    expect(await loadResume(db, id)).toMatchObject({ status: "queued", failureReason: null });
+    expect(await loadResume(db, id)).toMatchObject({ status: "queued", failureReason: COPY.aiQuota });
   });
 
   it("fails the resume and rethrows on the final quota failure", async () => {
