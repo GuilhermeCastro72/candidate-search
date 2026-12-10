@@ -96,7 +96,7 @@ export const processResume = async ({ db, ai }: ProcessDeps, resumeId: string): 
   const [resume] = await db.select().from(resumes).where(eq(resumes.id, resumeId));
   if (!resume) return;
 
-  await db.update(resumes).set({ status: "processing" }).where(eq(resumes.id, resumeId));
+  await db.update(resumes).set({ status: "processing", failureReason: null }).where(eq(resumes.id, resumeId));
   try {
     await store(db, resume, ai);
   } catch (error) {
