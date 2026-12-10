@@ -53,6 +53,11 @@ describe("startWorker", () => {
     expect(queue).toMatchObject({ retryLimit: 3, retryDelay: 600 });
   });
 
+  it("schedules the guest cleanup daily", async () => {
+    const schedules = await boss.getSchedules(QUEUE.cleanupGuests);
+    expect(schedules.map((schedule) => schedule.cron)).toEqual(["0 3 * * *"]);
+  });
+
   it("completes a job with invalid data instead of retrying it", async () => {
     const jobId = await boss.send(QUEUE.processResume, { nope: true });
 
