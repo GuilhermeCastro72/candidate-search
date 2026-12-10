@@ -1,11 +1,9 @@
-import { createFakeProvider } from "@cs/core";
-import type { Db } from "@cs/core";
+import { QUEUE, createFakeProvider, createQueue, enqueueProcessResume } from "@cs/core";
+import type { Db, PgBoss } from "@cs/core";
 import { closeTestDb, resetTestDb } from "@cs/core/testing";
-import type { PgBoss } from "pg-boss";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { twoPagePdf } from "../test/pdfs.js";
 import { loadResume, seedResume } from "../test/seed.js";
-import { QUEUE, createQueue, enqueueProcessResume } from "./queue.js";
 import { startWorker } from "./worker.js";
 
 const TIMEOUT_MS = 15_000;

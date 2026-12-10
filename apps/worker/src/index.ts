@@ -1,5 +1,4 @@
-import { createDb, getAiProvider } from "@cs/core";
-import { createQueue } from "./queue.js";
+import { createDb, createQueue, getAiProvider } from "@cs/core";
 import { startWorker } from "./worker.js";
 
 const databaseUrl = process.env.DATABASE_URL;
