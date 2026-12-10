@@ -1,5 +1,7 @@
 import { PgBoss } from "pg-boss";
 
+export type { PgBoss };
+
 export const QUEUE = { processResume: "process-resume", cleanupGuests: "cleanup-guests" } as const;
 
 /** Applied when the queue is created, so every job sent to it inherits them. */

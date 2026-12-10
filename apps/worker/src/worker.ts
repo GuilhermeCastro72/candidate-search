@@ -1,9 +1,8 @@
-import type { AiProvider, Db } from "@cs/core";
-import type { PgBoss } from "pg-boss";
+import { PROCESS_RESUME_RETRY, QUEUE } from "@cs/core";
+import type { AiProvider, Db, PgBoss } from "@cs/core";
 import { z } from "zod";
 import { cleanupGuests } from "./cleanupGuests.js";
 import { handleProcessResumeJob } from "./processResumeJob.js";
-import { PROCESS_RESUME_RETRY, QUEUE } from "./queue.js";
 
 export type WorkerDeps = { db: Db; ai: AiProvider; boss: PgBoss };
 
