@@ -17,6 +17,37 @@ beforeEach(async () => {
 
 afterAll(closeTestDb);
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+const withSlowInserts = (target: Db): Db =>
+  new Proxy(target, {
+    get: (obj, prop, receiver) => {
+      if (prop !== "transaction") return Reflect.get(obj, prop, receiver);
+      return (run: (tx: Tx) => Promise<unknown>) =>
+        obj.transaction(async (tx) =>
+          run(
+            new Proxy(tx, {
+              get: (txObj, txProp, txReceiver) => {
+                if (txProp !== "insert") return Reflect.get(txObj, txProp, txReceiver);
+                return (...args: Parameters<Db["insert"]>) => {
+                  const query = txObj.insert(...args);
+                  return new Proxy(query, {
+                    get: (q, qProp) =>
+                      qProp === "values"
+                        ? async (...values: unknown[]) => {
+                            await new Promise((resolve) => setTimeout(resolve, 300));
+                            return (q.values as (...a: unknown[]) => unknown)(...values);
+                          }
+                        : Reflect.get(q, qProp),
+                  });
+                };
+              },
+            }),
+          ),
+        );
+    },
+  });
+
 const chunkCount = async (resumeId: string): Promise<number> => {
   const [row] = await db.select({ value: count() }).from(chunks).where(eq(chunks.resumeId, resumeId));
   return row?.value ?? 0;
@@ -47,6 +78,20 @@ describe("processResume", () => {
 
     expect(first).toBeGreaterThan(0);
     expect(await chunkCount(id)).toBe(first);
+  });
+
+  it("leaves the same chunks when two runs overlap", async () => {
+    const bytes = await twoPagePdf();
+    const single = await seedResume(db, { bytes });
+    await processResume({ db, ai }, single);
+    const expected = await chunkCount(single);
+    const id = await seedResume(db, { bytes });
+
+    // Each insert waits, so without a lock the second run's delete would find nothing to remove.
+    const slow = withSlowInserts(db);
+    await Promise.all([processResume({ db: slow, ai }, id), processResume({ db: slow, ai }, id)]);
+
+    expect(await chunkCount(id)).toBe(expected);
   });
 
   it("embeds the chunks as documents in batches of 32", async () => {
