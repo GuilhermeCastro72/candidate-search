@@ -1,4 +1,4 @@
-import { AiFormatError, AiQuotaError, chunks, createFakeProvider, resumeFiles } from "@cs/core";
+import { AiFormatError, AiQuotaError, chunks, createFakeProvider, resumeFiles, resumes } from "@cs/core";
 import type { AiProvider, Db } from "@cs/core";
 import { closeTestDb, resetTestDb } from "@cs/core/testing";
 import { COPY, LIMITS } from "@cs/shared";
@@ -148,6 +148,24 @@ describe("processResume", () => {
     expect(await loadResume(db, id)).toMatchObject({ status: "failed", failureReason: COPY.processingFailed });
     expect(log).toHaveBeenCalledTimes(1);
     expect(String(log.mock.calls[0]?.[0])).toContain(id);
+  });
+
+  it("clears an earlier failure reason while processing and after success", async () => {
+    const id = await seedResume(db, { bytes: await twoPagePdf() });
+    await db.update(resumes).set({ status: "failed", failureReason: COPY.processingFailed }).where(eq(resumes.id, id));
+    let reasonWhileProcessing: string | null | undefined;
+    const spy: AiProvider = {
+      ...ai,
+      generateJson: async (request) => {
+        reasonWhileProcessing = (await loadResume(db, id)).failureReason;
+        return ai.generateJson(request);
+      },
+    };
+
+    await processResume({ db, ai: spy }, id);
+
+    expect(reasonWhileProcessing).toBeNull();
+    expect(await loadResume(db, id)).toMatchObject({ status: "ready", failureReason: null });
   });
 
   it("returns quietly when the resume no longer exists", async () => {
