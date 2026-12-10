@@ -1,4 +1,4 @@
-import { resumes } from "@cs/core";
+import { AiQuotaError, resumes } from "@cs/core";
 import { COPY } from "@cs/shared";
 import { eq } from "drizzle-orm";
 import { markFailed, processResume } from "./processResume.js";
@@ -20,7 +20,9 @@ export const handleProcessResumeJob = async (deps: ProcessDeps, attempt: Process
     if (isFinalAttempt) {
       await markFailed(deps.db, resumeId, COPY.processingFailed);
     } else {
-      await deps.db.update(resumes).set({ status: "queued", failureReason: null }).where(eq(resumes.id, resumeId));
+      // The reason tells the UI why the resume is still waiting.
+      const failureReason = error instanceof AiQuotaError ? COPY.aiQuota : null;
+      await deps.db.update(resumes).set({ status: "queued", failureReason }).where(eq(resumes.id, resumeId));
     }
     throw error;
   }
