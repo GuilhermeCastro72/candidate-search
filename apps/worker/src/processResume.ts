@@ -69,8 +69,9 @@ const store = async (
 
   const units = await extractUnits(resume.mimeType, file.bytes);
   const drafts = chunkPages(units);
-  const vectors = await embedAll(ai, drafts.map((draft) => draft.text));
+  // Name first: it is the cheaper call, so a quota error on retry doesn't waste embedding work.
   const candidateName = await findCandidateName(ai, units, resume.fileName);
+  const vectors = await embedAll(ai, drafts.map((draft) => draft.text));
   const pageCount = units.length;
 
   await db.transaction(async (tx) => {
