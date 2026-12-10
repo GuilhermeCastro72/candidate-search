@@ -1,6 +1,7 @@
+import { LIMITS } from "@cs/shared";
 import { describe, expect, it } from "vitest";
 import { encryptedPdf, imageOnlyPdf, manyPagesPdf, twoPagePdf } from "../../test/pdfs.js";
-import { EncryptedPdfError, MAX_PDF_PAGES, NoTextError, TooManyPagesError, extractPdf, pdfPagesToUnits } from "./pdf.js";
+import { EncryptedPdfError, NoTextError, TooManyPagesError, extractPdf, pdfPagesToUnits } from "./pdf.js";
 
 describe("extractPdf", () => {
   it("returns one entry per page with 1-based page numbers", async () => {
@@ -42,14 +43,14 @@ describe("extractPdf", () => {
   });
 
   it("rejects a PDF with more pages than the limit", async () => {
-    const error = await extractPdf(await manyPagesPdf(MAX_PDF_PAGES + 1)).catch((e: unknown) => e);
+    const error = await extractPdf(await manyPagesPdf(LIMITS.maxPdfPages + 1)).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TooManyPagesError);
-    expect((error as Error).message).toContain(String(MAX_PDF_PAGES));
+    expect((error as Error).message).toContain(String(LIMITS.maxPdfPages));
   });
 
   it("accepts a PDF at the page limit", async () => {
-    const pages = await extractPdf(await manyPagesPdf(MAX_PDF_PAGES));
-    expect(pages).toHaveLength(MAX_PDF_PAGES);
+    const pages = await extractPdf(await manyPagesPdf(LIMITS.maxPdfPages));
+    expect(pages).toHaveLength(LIMITS.maxPdfPages);
   });
 
   it("throws a plain Error for a corrupt file", async () => {
