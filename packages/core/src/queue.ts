@@ -4,8 +4,12 @@ export type { PgBoss };
 
 export const QUEUE = { processResume: "process-resume", cleanupGuests: "cleanup-guests" } as const;
 
-/** Applied when the queue is created, so every job sent to it inherits them. */
-export const PROCESS_RESUME_RETRY = { retryLimit: 3, retryDelay: 600 } as const;
+/**
+ * Applied when the queue is created, so every job sent to it inherits the retry settings.
+ * The exclusive policy allows one queued or active job per singletonKey, so a resume is never queued twice at once.
+ * A `singletonKey` alone does nothing on a standard queue.
+ */
+export const PROCESS_RESUME_QUEUE_OPTIONS = { policy: "exclusive", retryLimit: 3, retryDelay: 600 } as const;
 
 /** Returns an unstarted PgBoss. The caller starts and stops it. */
 export const createQueue = (databaseUrl: string): PgBoss => {
@@ -16,4 +20,4 @@ export const createQueue = (databaseUrl: string): PgBoss => {
 };
 
 export const enqueueProcessResume = (boss: PgBoss, resumeId: string): Promise<string | null> =>
-  boss.send(QUEUE.processResume, { resumeId });
+  boss.send(QUEUE.processResume, { resumeId }, { singletonKey: resumeId });

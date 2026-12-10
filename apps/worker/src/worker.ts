@@ -1,4 +1,4 @@
-import { PROCESS_RESUME_RETRY, QUEUE } from "@cs/core";
+import { PROCESS_RESUME_QUEUE_OPTIONS, QUEUE } from "@cs/core";
 import type { AiProvider, Db, PgBoss } from "@cs/core";
 import { z } from "zod";
 import { cleanupGuests } from "./cleanupGuests.js";
@@ -11,7 +11,7 @@ const CLEANUP_CRON = "0 3 * * *";
 const processResumeData = z.object({ resumeId: z.uuid() });
 
 export const startWorker = async ({ db, ai, boss }: WorkerDeps): Promise<void> => {
-  await boss.createQueue(QUEUE.processResume, PROCESS_RESUME_RETRY);
+  await boss.createQueue(QUEUE.processResume, PROCESS_RESUME_QUEUE_OPTIONS);
   await boss.createQueue(QUEUE.cleanupGuests);
 
   await boss.work(QUEUE.processResume, { includeMetadata: true }, async (jobs) => {

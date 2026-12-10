@@ -24,6 +24,7 @@ beforeEach(async () => {
   db = await resetTestDb();
   boss = createQueue(process.env.DATABASE_URL_TEST!);
   await boss.start();
+  await boss.deleteQueue(QUEUE.processResume);
   await startWorker({ db, ai: createFakeProvider(), boss });
 });
 
@@ -48,7 +49,7 @@ describe("startWorker", () => {
 
   it("retries a process-resume job up to 3 times", async () => {
     const queue = await boss.getQueue(QUEUE.processResume);
-    expect(queue).toMatchObject({ retryLimit: 3, retryDelay: 600 });
+    expect(queue).toMatchObject({ policy: "exclusive", retryLimit: 3, retryDelay: 600 });
   });
 
   it("schedules the guest cleanup daily", async () => {
