@@ -9,6 +9,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "start": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@types/pdfkit": "^0.17.7",
-    "pdfkit": "^0.21.0"
+    "pdfkit": "^0.21.0",
+    "tsx": "^4.23.15"
   }
 }
