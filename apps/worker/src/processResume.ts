@@ -74,6 +74,9 @@ const store = async (
   const pageCount = units.length;
 
   await db.transaction(async (tx) => {
+    // Serialises runs on one resume: a second run waits here, then deletes the first run's committed chunks.
+    const [locked] = await tx.select({ id: resumes.id }).from(resumes).where(eq(resumes.id, resume.id)).for("update");
+    if (!locked) return;
     await tx.delete(chunks).where(eq(chunks.resumeId, resume.id));
     await tx.insert(chunks).values(
       drafts.map((draft, i) => ({ ...draft, resumeId: resume.id, embedding: vectors[i]! })),
