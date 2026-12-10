@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import path from "node:path";
+import { LIMITS } from "@cs/shared";
 import { VerbosityLevel, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { TextUnit } from "../chunk.js";
 
@@ -17,7 +18,6 @@ export class TooManyPagesError extends Error {
   override name = "TooManyPagesError";
 }
 
-export const MAX_PDF_PAGES = 50;
 const MIN_TEXT_LENGTH = 20;
 
 // pdfjs in Node wants a plain directory path ending in "/" (even on Windows), not a file URL.
@@ -58,8 +58,8 @@ export const extractPdf = async (bytes: Uint8Array): Promise<PageText[]> => {
   });
   try {
     const doc = await task.promise;
-    if (doc.numPages > MAX_PDF_PAGES) {
-      throw new TooManyPagesError(`PDF has ${doc.numPages} pages, the limit is ${MAX_PDF_PAGES}`);
+    if (doc.numPages > LIMITS.maxPdfPages) {
+      throw new TooManyPagesError(`PDF has ${doc.numPages} pages, the limit is ${LIMITS.maxPdfPages}`);
     }
     const pages: PageText[] = [];
     for (let page = 1; page <= doc.numPages; page++) {

@@ -3,6 +3,7 @@ export const LIMITS = {
   maxResumesPerAccount: 50,
   questionsPerHour: 20,
   guestTtlHours: 24,
+  maxPdfPages: 50,
   embeddingDim: 768,
 } as const;
 
@@ -14,4 +15,6 @@ export const COPY = {
   noReadyResumes: "Upload resumes and wait for them to finish processing first.",
   noText: "No text found. Scanned PDFs aren't supported yet.",
   encrypted: "This PDF is password-protected.",
+  tooManyPages: `This PDF has more than ${LIMITS.maxPdfPages} pages.`,
+  processingFailed: "Processing failed. Try uploading again later.",
 } as const;
