@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useGuestLogin } from "../../api/hooks";
 import { pingHealth } from "./pingHealth";
@@ -14,23 +14,34 @@ const healthQuery = {
   staleTime: Infinity,
 } as const;
 
-/** Wakes the server on mount; `start` waits for it, signs in as a guest and opens the demo. */
+/**
+ * Wakes the server on mount; `start` waits for it, signs in as a guest and opens the demo.
+ * From the click until the demo opens (or the guest login fails) the state is never "idle",
+ * so the button stays disabled throughout, and a second click in the same tick is ignored.
+ */
 export const useTryDemo = () => {
-  useQuery(healthQuery);
+  const health = useQuery(healthQuery);
   const queryClient = useQueryClient();
   const guestLogin = useGuestLogin();
   const navigate = useNavigate();
-  const [waking, setWaking] = useState(false);
+  const [started, setStarted] = useState(false);
+  const inFlight = useRef(false);
 
   const start = async () => {
-    if (queryClient.getQueryData(healthQuery.queryKey) === undefined) {
-      setWaking(true);
-      await queryClient.fetchQuery(healthQuery);
-      setWaking(false);
-    }
-    guestLogin.mutate(undefined, { onSuccess: () => navigate("/roles") });
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setStarted(true);
+    await queryClient.fetchQuery(healthQuery);
+    guestLogin.mutate(undefined, {
+      // On success the page is left as it is until /roles replaces it.
+      onSuccess: () => navigate("/roles"),
+      onError: () => {
+        inFlight.current = false;
+        setStarted(false);
+      },
+    });
   };
 
-  const state: TryDemoState = waking ? "waking" : guestLogin.isPending ? "signing-in" : "idle";
+  const state: TryDemoState = !started ? "idle" : health.isSuccess ? "signing-in" : "waking";
   return { state, start, error: guestLogin.error };
 };
