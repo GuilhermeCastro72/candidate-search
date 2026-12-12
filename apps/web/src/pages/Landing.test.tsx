@@ -62,6 +62,23 @@ describe("Landing", () => {
     expect(guestRequests).toBe(1);
   });
 
+  it("never shows the idle label between the wake text and the guest login", async () => {
+    const health = sleepingHealth();
+    renderApp("/");
+    const button = screen.getByRole("button", { name: "Try the demo" });
+    const labels: string[] = [];
+    const watcher = new MutationObserver(() => labels.push(button.textContent ?? ""));
+    watcher.observe(button, { childList: true, characterData: true, subtree: true });
+
+    await userEvent.click(button);
+    await screen.findByRole("button", { name: COPY.waking });
+    health.wake();
+    await screen.findByRole("heading", { name: "Roles" });
+    watcher.disconnect();
+
+    expect(labels).not.toContain("Try the demo");
+  });
+
   it("goes straight to guest login when the server is already awake", async () => {
     renderApp("/");
     await waitFor(() => expect(screen.getByRole("button", { name: "Try the demo" })).toBeEnabled());
