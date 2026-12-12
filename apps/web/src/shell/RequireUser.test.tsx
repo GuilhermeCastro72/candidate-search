@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -31,6 +31,19 @@ describe("signed-in pages", () => {
     renderApp("/roles");
 
     expect(await screen.findByText("Guest")).toBeInTheDocument();
+  });
+
+  it("stay on screen when a background refetch of the session fails", async () => {
+    signedInAs({ id: "u1", email: "ada@example.com", isGuest: false });
+    const { queryClient } = renderApp("/roles");
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    server.use(http.get("/api/auth/me", () => HttpResponse.error()));
+
+    await act(() => queryClient.refetchQueries({ queryKey: ["me"] }));
+    await waitFor(() => expect(queryClient.getQueryState(["me"])?.status).toBe("error"));
+
+    expect(screen.getByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("log out and return to the landing page", async () => {
