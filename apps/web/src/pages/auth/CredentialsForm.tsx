@@ -34,7 +34,7 @@ export const CredentialsForm = ({
   };
 
   return (
-    <form noValidate onSubmit={submit} className="mt-7 flex flex-col gap-5">
+    <form noValidate onSubmit={submit} className="mt-8 flex flex-col gap-6 font-sans">
       <Field
         label="Email"
         type="email"
