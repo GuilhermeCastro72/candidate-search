@@ -9,14 +9,9 @@ const errorMessage = (error: Error) => (error instanceof ApiError ? error.messag
 export const RequireUser = () => {
   const me = useMe();
 
-  if (me.isPending) {
-    return (
-      <p role="status" className="px-6 py-10 text-ink-soft lg:px-12">
-        Checking your session…
-      </p>
-    );
-  }
-  if (me.isError) {
+  // Once the user is known, keep showing their page even if a later refetch fails
+  // (the free API host sleeps); only an unanswered first check is an error.
+  if (me.data === undefined && me.isError) {
     return (
       <div className="flex flex-col items-start gap-4 px-6 py-10 lg:px-12">
         <FormError message={errorMessage(me.error)} />
@@ -26,6 +21,13 @@ export const RequireUser = () => {
       </div>
     );
   }
-  if (!me.data) return <Navigate to="/" replace />;
+  if (me.data === undefined) {
+    return (
+      <p role="status" className="px-6 py-10 text-ink-soft lg:px-12">
+        Checking your session…
+      </p>
+    );
+  }
+  if (me.data === null) return <Navigate to="/" replace />;
   return <Outlet />;
 };

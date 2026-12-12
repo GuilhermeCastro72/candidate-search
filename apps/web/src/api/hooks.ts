@@ -8,6 +8,11 @@ type UserBody = { user: AuthUser };
 
 const ME_KEY = ["me"] as const;
 
+// Sign-in and logout write the answer into the cache themselves, so a fetched session stays
+// good for a while. Window-focus refetches are kept (TanStack's default): once stale, coming
+// back to the tab notices a session that expired, like a guest deleted after 24 hours.
+const ME_STALE_MS = 5 * 60 * 1000;
+
 const postJson = <T>(path: string, body?: unknown): Promise<T> =>
   apiFetch<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 
@@ -15,6 +20,7 @@ const postJson = <T>(path: string, body?: unknown): Promise<T> =>
 export const useMe = () =>
   useQuery({
     queryKey: ME_KEY,
+    staleTime: ME_STALE_MS,
     queryFn: async () => (await apiFetch<{ user: AuthUser | null }>("/api/auth/me")).user,
   });
 
