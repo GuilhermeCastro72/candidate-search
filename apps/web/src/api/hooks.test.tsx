@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { createTestQueryClient } from "../test/queryClient";
-import { useLogin, useLogout, useMe } from "./hooks";
+import { useGuestLogin, useLogin, useLogout, useMe, useSignup } from "./hooks";
 
 const user = { id: "user-1", email: "ada@example.com", isGuest: false };
 
@@ -12,7 +12,7 @@ const renderWithClient = <T,>(hook: () => T) => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return renderHook(hook, { wrapper });
+  return { ...renderHook(hook, { wrapper }), client };
 };
 
 describe("auth hooks", () => {
@@ -33,5 +33,31 @@ describe("auth hooks", () => {
 
     await act(() => result.current.logout.mutateAsync());
     await waitFor(() => expect(result.current.me.data).toBeNull());
+  });
+
+  it("forgets the previous user's cached data on logout", async () => {
+    const { result, client } = renderWithClient(() => useLogout());
+    client.setQueryData(["roles"], [{ id: "r1", name: "Previous user's role" }]);
+
+    await act(() => result.current.mutateAsync());
+
+    expect(client.getQueryData(["roles"])).toBeUndefined();
+    expect(client.getQueryData(["me"])).toBeNull();
+  });
+
+  const credentials = { email: "ada@example.com", password: "correct horse" };
+
+  it.each([
+    ["login", false, () => { const login = useLogin(); return () => login.mutateAsync(credentials); }],
+    ["signup", false, () => { const signup = useSignup(); return () => signup.mutateAsync(credentials); }],
+    ["guest login", true, () => { const guest = useGuestLogin(); return () => guest.mutateAsync(); }],
+  ])("forgets the previous user's cached data on %s", async (_label, isGuest, useSignInAction) => {
+    const { result, client } = renderWithClient(useSignInAction);
+    client.setQueryData(["roles"], [{ id: "r1", name: "Previous user's role" }]);
+
+    await act(() => result.current());
+
+    expect(client.getQueryData(["roles"])).toBeUndefined();
+    expect(client.getQueryData(["me"])).toMatchObject({ isGuest });
   });
 });
