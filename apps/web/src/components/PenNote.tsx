@@ -1,0 +1,10 @@
+import type { ReactNode } from "react";
+import { PenUnderline } from "./PenUnderline";
+
+/** Something the reviewer wrote in ballpoint, underlined with one pen stroke. */
+export const PenNote = ({ children }: { children: ReactNode }) => (
+  <p className="relative inline-block pb-2 text-lg leading-snug font-medium text-pen">
+    {children}
+    <PenUnderline />
+  </p>
+);
