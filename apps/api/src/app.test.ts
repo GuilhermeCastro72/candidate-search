@@ -1,10 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
+import { closeTestDb, resetTestDb } from "@cs/core/testing";
 import express from "express";
+import type { Express } from "express";
 import request from "supertest";
-import { createApp } from "./app.js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { HttpError, createErrorHandler } from "./errors.js";
+import { buildTestApp } from "./test/testApp.js";
 
-const app = createApp();
+let app: Express;
+
+beforeAll(async () => {
+  app = buildTestApp(await resetTestDb());
+});
+
+afterAll(closeTestDb);
 
 describe("app skeleton", () => {
   it("answers the health check", async () => {

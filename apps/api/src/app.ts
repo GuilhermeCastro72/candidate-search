@@ -1,17 +1,25 @@
+import type { AiProvider, Db, PgBoss } from "@cs/core";
 import express from "express";
 import type { Express } from "express";
+import { createAuthRouter } from "./auth/routes.js";
+import { createSessionMiddleware } from "./auth/session.js";
+import type { Config } from "./config.js";
 import { createErrorHandler, notFoundHandler } from "./errors.js";
 
-export const createApp = (): Express => {
+export type AppDeps = { db: Db; ai: AiProvider; boss: PgBoss; config: Config };
+
+export const createApp = ({ db, config }: AppDeps): Express => {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(express.json());
+  app.use(createSessionMiddleware(db, config));
 
   const api = express.Router();
   api.get("/health", (_req, res) => {
     res.json({ ok: true });
   });
+  api.use("/auth", createAuthRouter(db));
   api.use(notFoundHandler);
   app.use("/api", api);
 

@@ -29,3 +29,6 @@ export const startSession = async (req: Request, userId: string): Promise<void> 
   req.session.userId = userId;
   await new Promise<void>((resolve, reject) => req.session.save((error) => (error ? reject(error) : resolve())));
 };
+
+export const endSession = (req: Request): Promise<void> =>
+  new Promise((resolve, reject) => req.session.destroy((error) => (error ? reject(error) : resolve())));
