@@ -1,4 +1,5 @@
 import type { AuthUser } from "@cs/shared";
+import type { QueryClient } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
 
@@ -24,11 +25,20 @@ export const useMe = () =>
     queryFn: async () => (await apiFetch<{ user: AuthUser | null }>("/api/auth/me")).user,
   });
 
+/**
+ * Who is signed in changed: drop everything cached for the previous user (keeping only the
+ * session itself) before recording the new one, so a later user on this tab never sees it.
+ */
+const switchUser = (queryClient: QueryClient, user: AuthUser | null) => {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
+  queryClient.setQueryData(ME_KEY, user);
+};
+
 const useSignIn = <TVariables>(request: (variables: TVariables) => Promise<UserBody>) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
-    onSuccess: ({ user }) => queryClient.setQueryData(ME_KEY, user),
+    onSuccess: ({ user }) => switchUser(queryClient, user),
   });
 };
 
@@ -43,6 +53,6 @@ export const useLogout = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => postJson<void>("/api/auth/logout"),
-    onSuccess: () => queryClient.setQueryData(ME_KEY, null),
+    onSuccess: () => switchUser(queryClient, null),
   });
 };
