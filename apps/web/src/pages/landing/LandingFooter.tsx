@@ -4,7 +4,7 @@ const REPO_URL = "https://github.com/GuilhermeCastro72/candidate-search";
 
 /** The demo notice and the way to the source. */
 export const LandingFooter = () => (
-  <footer className="mx-auto mt-20 max-w-[72rem] px-6 pb-12 lg:px-12">
+  <footer className="mx-auto mt-20 max-w-[90rem] px-6 pb-12 lg:px-12">
     <div className="border-t border-desk-edge pt-6">
       <p className="font-semibold">{COPY.demoWarning}</p>
       <p className="mt-1 max-w-[62ch] text-ink-soft">
