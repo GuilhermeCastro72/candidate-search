@@ -17,8 +17,10 @@ export const AuthSheet = ({ title, formName, children, links }: AuthSheetProps) 
       <Wordmark />
     </header>
     <main className="mt-8 lg:mt-12">
+      {/* Paper proportions, but on large screens no taller than the viewport, so the whole form
+          down to its printed footer is in view. Content height still wins over the cap. */}
       <Sheet className="mx-auto w-full max-w-[36rem]">
-        <div className="flex flex-col px-7 pt-7 pb-6 font-print sm:aspect-[1/1.414] sm:px-14 sm:pt-12 sm:pb-10">
+        <div className="flex flex-col px-7 pt-7 pb-6 font-print sm:aspect-[1/1.414] sm:px-14 lg:aspect-auto lg:h-[min(calc(100dvh-9rem),50.9rem)] lg:min-h-fit sm:pt-12 sm:pb-10">
           <p className="flex justify-between border-b-[3px] border-double border-ink pb-1.5 text-[0.8125rem]">
             <b>Candidate Search</b>
             <span>{formName}</span>
