@@ -1,6 +1,6 @@
 import { COPY } from "@cs/shared";
-import { Link } from "react-router";
 import { FormError } from "../../components/FormError";
+import { PenLink } from "../../components/PenLink";
 import { PenButton } from "../../components/PenButton";
 import type { TryDemoState } from "./useTryDemo";
 import { useTryDemo } from "./useTryDemo";
@@ -10,8 +10,6 @@ const buttonLabel: Record<TryDemoState, string> = {
   waking: COPY.waking,
   "signing-in": "Opening the demo…",
 };
-
-const linkClass = "font-semibold text-pen underline hover:text-pen-deep hover:decoration-2";
 
 /** The one action on the landing page: sign in as a guest, waiting for a sleeping server if needed. */
 export const TryDemo = () => {
@@ -24,13 +22,13 @@ export const TryDemo = () => {
       {error && <FormError message={error.message} />}
       <p className="text-[0.9375rem] text-ink-soft">
         No sign-up needed. Or{" "}
-        <Link to="/login" className={linkClass}>
+        <PenLink to="/login">
           Log in
-        </Link>{" "}
+        </PenLink>{" "}
         ·{" "}
-        <Link to="/signup" className={linkClass}>
+        <PenLink to="/signup">
           Sign up
-        </Link>
+        </PenLink>
       </p>
       <p role="status" className="min-h-10 max-w-[36ch] text-sm leading-snug text-ink-soft">
         {state === "waking" && "The free server sleeps when nobody is using it. Waking it can take up to a minute."}
