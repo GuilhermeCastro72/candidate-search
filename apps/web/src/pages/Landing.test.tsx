@@ -25,6 +25,29 @@ const sleepingHealth = () => {
 };
 
 describe("Landing", () => {
+  it("sends a signed-in visitor to /roles", async () => {
+    testSession.signIn({ id: "u1", email: "ada@example.com", isGuest: false });
+
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(currentPath()).toBe("/roles");
+  });
+
+  it("shows the landing while the session check is still pending", async () => {
+    server.use(
+      http.get("/api/auth/me", async () => {
+        await delay("infinite");
+        return HttpResponse.json({ user: null });
+      }),
+    );
+
+    renderApp("/");
+
+    expect(screen.getByRole("button", { name: "Try the demo" })).toBeInTheDocument();
+    expect(currentPath()).toBe("/");
+  });
+
   it("pings health on mount", async () => {
     let pinged = false;
     server.use(
