@@ -85,6 +85,23 @@ describe("Landing", () => {
     expect(guestRequests).toBe(1);
   });
 
+  it("doesn't sign in as a guest if the visitor leaves while the server is waking", async () => {
+    const health = sleepingHealth();
+    const guestLogin = countGuestRequests();
+    renderApp("/");
+
+    await userEvent.click(screen.getByRole("button", { name: "Try the demo" }));
+    await screen.findByRole("button", { name: COPY.waking });
+    await userEvent.click(screen.getByRole("link", { name: "Log in" }));
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+
+    health.wake();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(guestLogin.requests).toBe(0);
+    expect(currentPath()).toBe("/login");
+  });
+
   it("never shows the idle label between the wake text and the guest login", async () => {
     const health = sleepingHealth();
     renderApp("/");
