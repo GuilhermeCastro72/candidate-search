@@ -17,6 +17,7 @@ export const COPY = {
   encrypted: "This PDF is password-protected.",
   tooManyPages: `This PDF has more than ${LIMITS.maxPdfPages} pages.`,
   processingFailed: "Processing failed. Try uploading again later.",
+  passwordRequired: "Enter a password.",
   passwordTooShort: "Password must be at least 8 characters.",
   passwordTooLong: "Password must be at most 72 bytes long.",
   invalidEmail: "Enter a valid email address.",

@@ -12,17 +12,17 @@ import { endSession, startSession } from "./session.js";
 
 const SESSION_COOKIE = "connect.sid";
 
-const email = z.string().trim().toLowerCase().pipe(z.email(COPY.invalidEmail));
+const email = z.string({ error: COPY.invalidEmail }).trim().toLowerCase().pipe(z.email(COPY.invalidEmail));
 
-const signupBody = z.object({ email, password: passwordSchema });
-const loginBody = z.object({ email, password: z.string().min(1).max(1024) });
+const signupBody = z.object({ email, password: passwordSchema }, { error: COPY.invalidBody });
+const loginBody = z.object(
+  { email, password: z.string({ error: COPY.passwordRequired }).min(1, COPY.passwordRequired).max(1024, COPY.invalidBody) },
+  { error: COPY.invalidBody },
+);
 
 const parseBody = <T extends z.ZodType>(schema: T, body: unknown): z.infer<T> => {
   const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    const message = parsed.error.issues.map((issue) => issue.message).join(" ");
-    throw new HttpError(400, "VALIDATION", message || COPY.invalidBody);
-  }
+  if (!parsed.success) throw new HttpError(400, "VALIDATION", parsed.error.issues[0]?.message ?? COPY.invalidBody);
   return parsed.data;
 };
 
