@@ -7,9 +7,9 @@ const besideMargin = "sm:mr-[12.5rem]";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="mt-6">
-    <h3 className={`border-b border-ink pb-0.5 text-[0.75rem] font-bold tracking-[0.12em] uppercase ${besideMargin}`}>
+    <p className={`border-b border-ink pb-0.5 text-[0.75rem] font-bold tracking-[0.12em] uppercase ${besideMargin}`}>
       {title}
-    </h3>
+    </p>
     <div className="mt-2.5">{children}</div>
   </section>
 );
@@ -31,7 +31,7 @@ const Line = ({ children }: { children: ReactNode }) => <li className={besideMar
 /** A fictional resume, printed and already marked up against the question on the left. */
 export const DemoResume = () => (
   <Sheet stacked className="w-full max-w-[46rem]">
-    <figure className="px-5 pt-8 pb-6 font-print text-[0.875rem] leading-normal text-ink sm:px-12 sm:pt-12 sm:pb-8">
+    <figure className="text-pretty px-5 pt-8 pb-6 font-print text-[0.875rem] leading-normal text-ink sm:px-12 sm:pt-12 sm:pb-8">
       <div className={besideMargin}>
         <p className="text-[1.75rem] leading-none font-bold tracking-[0.02em] uppercase">Dana Whitcombe</p>
         <p className="mt-1.5 text-[0.9375rem]">Senior Frontend Engineer</p>
