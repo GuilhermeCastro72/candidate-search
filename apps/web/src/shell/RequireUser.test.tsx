@@ -4,9 +4,9 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { currentPath, renderApp } from "../test/renderApp";
 import { server } from "../test/server";
+import { testSession } from "../test/session";
 
-const signedInAs = (user: { id: string; email: string | null; isGuest: boolean }) =>
-  server.use(http.get("/api/auth/me", () => HttpResponse.json({ user })));
+const signedInAs = testSession.signIn;
 
 describe("signed-in pages", () => {
   it("redirect to the landing page when nobody is signed in", async () => {
@@ -39,6 +39,7 @@ describe("signed-in pages", () => {
     server.use(
       http.post("/api/auth/logout", () => {
         loggedOut = true;
+        testSession.signOut();
         return new HttpResponse(null, { status: 204 });
       }),
     );

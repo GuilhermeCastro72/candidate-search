@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { currentPath, renderApp } from "../test/renderApp";
 import { server } from "../test/server";
+import { testSession } from "../test/session";
 
 const fillAndSubmit = async (email: string, password: string) => {
   await userEvent.type(screen.getByLabelText("Email"), email);
@@ -50,7 +51,10 @@ describe("Signup", () => {
     server.use(
       http.post("/api/auth/signup", async () => {
         await held;
-        return HttpResponse.json({ user: { id: "u1", email: "ada@example.com", isGuest: false } }, { status: 201 });
+        return HttpResponse.json(
+          { user: testSession.signIn({ id: "u1", email: "ada@example.com", isGuest: false }) },
+          { status: 201 },
+        );
       }),
     );
     renderApp("/signup");

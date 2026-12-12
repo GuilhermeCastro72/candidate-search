@@ -1,13 +1,11 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { createTestQueryClient } from "../test/queryClient";
-import { server } from "../test/server";
 import { useLogin, useLogout, useMe } from "./hooks";
 
-const user = { id: "u1", email: "ada@example.com", isGuest: false };
+const user = { id: "user-1", email: "ada@example.com", isGuest: false };
 
 const renderWithClient = <T,>(hook: () => T) => {
   const client = createTestQueryClient();
@@ -26,10 +24,6 @@ describe("auth hooks", () => {
   });
 
   it("a login stores the user as the current user, and a logout clears it", async () => {
-    server.use(
-      http.post("/api/auth/login", () => HttpResponse.json({ user })),
-      http.post("/api/auth/logout", () => new HttpResponse(null, { status: 204 })),
-    );
     const { result } = renderWithClient(() => ({ me: useMe(), login: useLogin(), logout: useLogout() }));
     await waitFor(() => expect(result.current.me.data).toBeNull());
 
