@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Tinos";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tinos-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Tinos";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tinos-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+}
+
+/* The whole palette: a grey desk, white printer paper, laser-print ink,
+   a ballpoint pen, a highlighter and a red pen kept for errors. */
+@theme {
+  --color-*: initial;
+  --color-desk: #e6e7e3;
+  --color-desk-edge: #cfd1cb;
+  --color-paper: #fdfdfb;
+  --color-paper-shade: #f3f3ef;
+  --color-ink: #161715;
+  --color-ink-soft: #464843;
+  --color-rule: #c7c9c3;
+  --color-pen: #2f5bd3;
+  --color-pen-deep: #2349b3;
+  --color-highlight: #f7e463;
+  --color-redpen: #c4302b;
+  --color-white: #ffffff;
+
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-print: "Tinos", "Times New Roman", Times, serif;
+
+  /* Paper lying on a desk: a tight contact shadow plus a soft, offset lift. */
+  --shadow-sheet: 0 1px 1px rgb(22 23 21 / 0.08), 0 14px 30px -12px rgb(22 23 21 / 0.28);
+  --shadow-sheet-under: 0 1px 1px rgb(22 23 21 / 0.06), 0 8px 18px -10px rgb(22 23 21 / 0.22);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: #9fa29b var(--color-desk);
+    caret-color: var(--color-pen);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Fluorescent highlighter over quoted evidence. One continuous stroke across
+     wrapped lines (slice), with chisel-ragged ends, multiplied onto the paper. */
+  .highlight {
+    padding: 0.04em 0.14em;
+    margin: 0 -0.14em;
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%23f7e463' d='M4 9 L992 4 L997 22 L994 41 L999 63 L995 86 L991 97 L7 94 L1 77 L5 55 L0 33 Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    mix-blend-mode: multiply;
+    color: inherit;
+    transition: filter 200ms var(--ease-out-expo);
+    animation: highlight-swipe 900ms var(--ease-out-expo) both;
+  }
+
+  /* Hovering a margin note deepens the highlight it points at. */
+  .marked-quote:has(.margin-note:hover) .highlight {
+    filter: saturate(1.9) brightness(0.93);
+  }
+}
+
+@keyframes highlight-swipe {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight {
+    animation: none;
+    transition: none;
+  }
+}
