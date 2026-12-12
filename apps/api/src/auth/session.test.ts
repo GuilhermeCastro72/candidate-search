@@ -38,7 +38,9 @@ describe("session middleware", () => {
     expect(cookie.startsWith(`${SESSION_COOKIE_NAME}=`)).toBe(true);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
-    expect(cookie).toMatch(/Max-Age=604800|Expires=/i);
+    // express-session sends the lifetime as Expires, not Max-Age.
+    const expires = new Date(/Expires=([^;]+)/i.exec(cookie)?.[1] ?? "").getTime();
+    expect(Math.abs(expires - (Date.now() + 7 * 24 * 60 * 60 * 1000))).toBeLessThan(60_000);
     expect(cookie).not.toMatch(/Secure/i);
     const [row] = await db.select({ value: count() }).from(sessions);
     expect(row?.value).toBe(1);
