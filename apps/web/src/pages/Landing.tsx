@@ -1,3 +1,5 @@
+import { Navigate } from "react-router";
+import { useMe } from "../api/hooks";
 import { PenNote } from "../components/PenNote";
 import { Wordmark } from "../components/Wordmark";
 import { DemoResume } from "./landing/DemoResume";
@@ -27,7 +29,15 @@ const Pitch = () => (
   </div>
 );
 
-export const Landing = () => (
+/** The landing page; a visitor already known to be signed in goes straight to their roles. */
+export const Landing = () => {
+  // While the session check is pending the landing shows, so a first visit never flashes.
+  const { data: user } = useMe();
+  if (user) return <Navigate to="/roles" replace />;
+  return <LandingPage />;
+};
+
+const LandingPage = () => (
   <div className="min-h-dvh overflow-x-clip bg-desk">
     <main>
       <div
