@@ -1,0 +1,100 @@
+import { COPY } from "@cs/shared";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { currentPath, renderApp } from "../test/renderApp";
+import { server } from "../test/server";
+
+const guest = { id: "g1", email: null, isGuest: true };
+
+/** A health check that stays unanswered until the test releases it, like a server still waking up. */
+const sleepingHealth = () => {
+  let wake = () => {};
+  const answered = new Promise<void>((resolve) => {
+    wake = resolve;
+  });
+  server.use(
+    http.get("/api/health", async () => {
+      await answered;
+      return HttpResponse.json({ ok: true });
+    }),
+  );
+  return { wake: () => wake() };
+};
+
+describe("Landing", () => {
+  it("pings health on mount", async () => {
+    let pinged = false;
+    server.use(
+      http.get("/api/health", () => {
+        pinged = true;
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    renderApp("/");
+
+    await waitFor(() => expect(pinged).toBe(true));
+  });
+
+  it("shows the wake text while health hasn't answered, then signs in as a guest and opens /roles", async () => {
+    const health = sleepingHealth();
+    let guestRequests = 0;
+    server.use(
+      http.post("/api/auth/guest", () => {
+        guestRequests += 1;
+        return HttpResponse.json({ user: guest }, { status: 201 });
+      }),
+    );
+    renderApp("/");
+
+    await userEvent.click(screen.getByRole("button", { name: "Try the demo" }));
+
+    expect(await screen.findByRole("button", { name: COPY.waking })).toBeDisabled();
+    expect(guestRequests).toBe(0);
+
+    health.wake();
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(currentPath()).toBe("/roles");
+    expect(guestRequests).toBe(1);
+  });
+
+  it("goes straight to guest login when the server is already awake", async () => {
+    server.use(http.post("/api/auth/guest", () => HttpResponse.json({ user: guest }, { status: 201 })));
+    renderApp("/");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Try the demo" })).toBeEnabled());
+
+    await userEvent.click(screen.getByRole("button", { name: "Try the demo" }));
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(screen.queryByText(COPY.waking)).not.toBeInTheDocument();
+  });
+
+  it("shows the API's message in red pen when guest login fails", async () => {
+    server.use(
+      http.post("/api/auth/guest", () =>
+        HttpResponse.json({ error: { code: "INTERNAL", message: COPY.internalError } }, { status: 500 }),
+      ),
+    );
+    renderApp("/");
+
+    await userEvent.click(screen.getByRole("button", { name: "Try the demo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(COPY.internalError);
+    expect(currentPath()).toBe("/");
+  });
+
+  it("labels its demo resume as fictional and links to log in, sign up and GitHub", () => {
+    renderApp("/");
+
+    expect(screen.getByText("Fictional resume for demo purposes")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/GuilhermeCastro72/candidate-search",
+    );
+  });
+});

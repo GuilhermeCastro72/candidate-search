@@ -9,7 +9,7 @@ type MarkedQuoteProps = HighlightTiming & {
 };
 
 const Bracket = () => (
-  <svg aria-hidden="true" className="h-full w-2.5 text-pen" viewBox="0 0 10 100" preserveAspectRatio="none">
+  <svg aria-hidden="true" className="absolute inset-0 h-full w-full text-pen" viewBox="0 0 10 100" preserveAspectRatio="none">
     <path
       d="M1 2 H8 V98 H1"
       fill="none"
@@ -43,7 +43,7 @@ export const MarkedQuote = ({ children, note, ...timing }: MarkedQuoteProps) => 
     <p>
       <Highlight {...timing}>{children}</Highlight>
     </p>
-    <span className="hidden py-0.5 sm:flex">
+    <span className="relative my-0.5 hidden sm:block">
       <Bracket />
     </span>
     <span className="hidden items-center sm:flex">
