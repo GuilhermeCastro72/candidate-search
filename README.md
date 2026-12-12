@@ -38,6 +38,7 @@ cp .env.example .env
 npm run db:up      # Postgres + pgvector in Docker
 npm test
 npm run start -w api   # API on http://localhost:3000
+npm run dev -w web     # web app on http://localhost:5173 (proxies /api to the API)
 ```
 
 ## Status
