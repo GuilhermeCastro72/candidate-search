@@ -6,7 +6,7 @@ import { handleProcessResumeJob } from "./processResumeJob.js";
 
 export type WorkerDeps = { db: Db; ai: AiProvider; boss: PgBoss };
 
-const CLEANUP_CRON = "0 3 * * *";
+const CLEANUP_CRON = "0 * * * *";
 
 const processResumeData = z.object({ resumeId: z.uuid() });
 

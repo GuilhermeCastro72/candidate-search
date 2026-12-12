@@ -54,7 +54,7 @@ describe("startWorker", () => {
 
   it("schedules the guest cleanup daily", async () => {
     const schedules = await boss.getSchedules(QUEUE.cleanupGuests);
-    expect(schedules.map((schedule) => schedule.cron)).toEqual(["0 3 * * *"]);
+    expect(schedules.map((schedule) => schedule.cron)).toEqual(["0 * * * *"]);
   });
 
   it("completes a job with invalid data instead of retrying it", async () => {
