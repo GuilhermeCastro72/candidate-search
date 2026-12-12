@@ -37,6 +37,7 @@ npm install
 cp .env.example .env
 npm run db:up      # Postgres + pgvector in Docker
 npm test
+npm run start -w api   # API on http://localhost:3000
 ```
 
 ## Status
@@ -45,7 +46,7 @@ npm test
 - [x] Database schema
 - [x] AI provider (hosted + local)
 - [x] PDF reading and background processing
-- [ ] Accounts and guest demo
+- [x] Accounts and guest demo
 - [ ] Uploads
 - [ ] Search with cited answers
 - [ ] Frontend
