@@ -1,4 +1,5 @@
 import { closeTestDb, resetTestDb } from "@cs/core/testing";
+import { COPY } from "@cs/shared";
 import express from "express";
 import type { Express } from "express";
 import request from "supertest";
@@ -31,6 +32,16 @@ describe("app skeleton", () => {
     const response = await request(app).post("/api/auth/login").set("content-type", "application/json").send("{oops");
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION");
+  });
+
+  it("answers an oversized JSON body with 413 and the JSON error shape", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "a@b.co", password: "x".repeat(200 * 1024) });
+    expect(response.status).toBe(413);
+    expect(response.body).toEqual({ error: { code: "PAYLOAD_TOO_LARGE", message: COPY.payloadTooLarge } });
+    expect(log).not.toHaveBeenCalled();
   });
 });
 

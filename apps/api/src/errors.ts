@@ -19,6 +19,13 @@ const body = (code: string, message: string): ErrorBody => ({ error: { code, mes
 const isMalformedJson = (error: unknown): boolean =>
   typeof error === "object" && error !== null && "type" in error && error.type === "entity.parse.failed";
 
+/** The status of a client error the body parser (or another middleware) marked safe to show, else undefined. */
+const exposedClientStatus = (error: unknown): number | undefined => {
+  if (typeof error !== "object" || error === null || !("expose" in error) || error.expose !== true) return undefined;
+  const status = "status" in error ? error.status : "statusCode" in error ? error.statusCode : undefined;
+  return typeof status === "number" && status >= 400 && status < 500 ? status : undefined;
+};
+
 export const notFoundHandler: RequestHandler = (_req, res) => {
   res.status(404).json(body("NOT_FOUND", COPY.notFound));
 };
@@ -34,6 +41,15 @@ export const createErrorHandler = (): ErrorRequestHandler => (error, _req, res, 
   }
   if (isMalformedJson(error)) {
     res.status(400).json(body("VALIDATION", COPY.malformedJson));
+    return;
+  }
+  const clientStatus = exposedClientStatus(error);
+  if (clientStatus === 413) {
+    res.status(413).json(body("PAYLOAD_TOO_LARGE", COPY.payloadTooLarge));
+    return;
+  }
+  if (clientStatus !== undefined) {
+    res.status(clientStatus).json(body("VALIDATION", COPY.invalidBody));
     return;
   }
   console.error("Unhandled error:", error);
