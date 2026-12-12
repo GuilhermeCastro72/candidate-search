@@ -56,6 +56,16 @@ export const createAuthRouter = (db: Db): Router => {
     res.json({ user });
   });
 
+  router.post("/guest", async (req, res) => {
+    const [user] = await db
+      .insert(users)
+      .values({ isGuest: true })
+      .returning({ id: users.id, email: users.email, isGuest: users.isGuest });
+    if (!user) throw new Error("Guest insert returned no row");
+    await startSession(req, user.id);
+    res.status(201).json({ user });
+  });
+
   router.post("/logout", async (req, res) => {
     await endSession(req);
     res.clearCookie(SESSION_COOKIE).status(204).end();
