@@ -10,6 +10,6 @@ export const PenButton = ({
     {...props}
     disabled={busy || props.disabled}
     aria-busy={busy || undefined}
-    className={`inline-flex min-h-12 items-center justify-center rounded-[3px] bg-pen px-6 text-base font-semibold tracking-[-0.005em] text-white shadow-[0_1px_1px_rgb(22_23_21/0.18),0_8px_18px_-10px_rgb(35_73_179/0.9)] transition-[background-color,transform] duration-150 ease-out hover:bg-pen-deep active:translate-y-px disabled:cursor-progress disabled:bg-pen-deep ${className}`}
+    className={`inline-flex min-h-12 items-center justify-center rounded-[3px] bg-pen px-6 text-base font-semibold tracking-[-0.005em] text-white shadow-[0_1px_1px_rgb(22_23_21/0.22)] transition-[background-color,transform] duration-150 ease-out hover:bg-pen-deep active:translate-y-px disabled:cursor-progress disabled:bg-pen-deep ${className}`}
   />
 );
