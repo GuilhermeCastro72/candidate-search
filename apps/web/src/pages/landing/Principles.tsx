@@ -39,9 +39,12 @@ export const Principles = () => (
         body="Each candidate comes back with the lines from their resume that answer your question, linked to the exact spot. A quote that doesn't check out against the resume text is dropped, and a match left without one isn't shown."
         caption="Cut from a fictional resume: Tomás Ferreira, page 2"
       >
-        <MarkedQuote note="Ran on-call · p.2" still>
-          Ran the on-call rotation for the payments team and wrote its incident playbook.
-        </MarkedQuote>
+        {/* A fixed measure (17rem of quote plus the 12.5rem margin) so the bracket closes on the text. */}
+        <div className="sm:w-[29.5rem]">
+          <MarkedQuote note="Ran on-call · p.2" still>
+            Ran the on-call rotation for the payments team and wrote its incident playbook.
+          </MarkedQuote>
+        </div>
       </Claim>
       <Claim
         title="No scores. No ranking."
