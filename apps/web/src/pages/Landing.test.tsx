@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { currentPath, renderApp } from "../test/renderApp";
 import { server } from "../test/server";
+import { testSession } from "../test/session";
 
 const guest = { id: "g1", email: null, isGuest: true };
 
@@ -44,7 +45,7 @@ describe("Landing", () => {
     server.use(
       http.post("/api/auth/guest", () => {
         guestRequests += 1;
-        return HttpResponse.json({ user: guest }, { status: 201 });
+        return HttpResponse.json({ user: testSession.signIn(guest) }, { status: 201 });
       }),
     );
     renderApp("/");
@@ -62,7 +63,6 @@ describe("Landing", () => {
   });
 
   it("goes straight to guest login when the server is already awake", async () => {
-    server.use(http.post("/api/auth/guest", () => HttpResponse.json({ user: guest }, { status: 201 })));
     renderApp("/");
     await waitFor(() => expect(screen.getByRole("button", { name: "Try the demo" })).toBeEnabled());
 
