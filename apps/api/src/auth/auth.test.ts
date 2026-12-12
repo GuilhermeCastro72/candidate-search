@@ -57,12 +57,14 @@ describe("sign-up", () => {
     ["a short password", { email: "a@b.co", password: "short" }, COPY.passwordTooShort],
     ["a password over 72 bytes", { email: "a@b.co", password: "a".repeat(73) }, COPY.passwordTooLong],
     ["a bad email", { email: "not-an-email", password: "correct horse" }, COPY.invalidEmail],
-    ["a missing body", {}, undefined],
-  ])("rejects %s with 400 VALIDATION", async (_name, body, message) => {
+    ["a missing password", { email: "a@b.co" }, COPY.passwordRequired],
+    ["a non-string password", { email: "a@b.co", password: 12345678 }, COPY.passwordRequired],
+    ["a missing email", { password: "correct horse" }, COPY.invalidEmail],
+    ["a non-string email", { email: 42, password: "correct horse" }, COPY.invalidEmail],
+  ])("rejects %s with 400 VALIDATION and only our copy", async (_name, body, message) => {
     const response = await request(app).post("/api/auth/signup").send(body);
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("VALIDATION");
-    if (message) expect(response.body.error.message).toContain(message);
+    expect(response.body).toEqual({ error: { code: "VALIDATION", message } });
     expect(await sessionCount()).toBe(0);
   });
 });
@@ -92,7 +94,7 @@ describe("login", () => {
   it("rejects a malformed body with 400 VALIDATION", async () => {
     const response = await request(app).post("/api/auth/login").send({ email: credentials.email });
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("VALIDATION");
+    expect(response.body).toEqual({ error: { code: "VALIDATION", message: COPY.passwordRequired } });
   });
 
   it("starts a fresh session id, so an old one is never reused", async () => {

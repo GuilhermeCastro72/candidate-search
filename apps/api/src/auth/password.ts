@@ -9,7 +9,7 @@ const BCRYPT_MAX_BYTES = 72;
 const DUMMY_HASH = "$2b$10$9NpDSl09gkMPna.0DF4ZgOJJ1TEQwCK5ADxjeY11vhckc0eseb176";
 
 export const passwordSchema = z
-  .string()
+  .string({ error: COPY.passwordRequired })
   .min(8, COPY.passwordTooShort)
   .refine((password) => Buffer.byteLength(password) <= BCRYPT_MAX_BYTES, COPY.passwordTooLong);
 
