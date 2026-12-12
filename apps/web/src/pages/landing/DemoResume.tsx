@@ -5,8 +5,8 @@ import { Sheet } from "../../components/Sheet";
 // Room on the right of the page for the reviewer's margin notes (bracket + leader + note).
 const besideMargin = "sm:mr-[12.5rem]";
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="mt-6">
+const Section = ({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) => (
+  <section className={`mt-6 ${className}`}>
     <p className={`border-b border-ink pb-0.5 text-[0.75rem] font-bold tracking-[0.12em] uppercase ${besideMargin}`}>
       {title}
     </p>
@@ -31,14 +31,17 @@ const Line = ({ children }: { children: ReactNode }) => <li className={besideMar
 /** A fictional resume, printed and already marked up against the question on the left. */
 export const DemoResume = () => (
   <Sheet stacked className="w-full max-w-[46rem]">
-    <figure className="text-pretty px-5 pt-8 pb-6 font-print text-[0.875rem] leading-normal text-ink sm:px-12 sm:pt-12 sm:pb-8">
+    <figure className="text-pretty px-5 pt-6 pb-6 font-print text-[0.875rem] leading-normal text-ink sm:px-12 sm:pt-12 sm:pb-8">
       <div className={besideMargin}>
         <p className="text-[1.75rem] leading-none font-bold tracking-[0.02em] uppercase">Dana Whitcombe</p>
         <p className="mt-1.5 text-[0.9375rem]">Senior Frontend Engineer</p>
-        <p className="mt-1 text-ink-soft">Rotterdam · dana.whitcombe@example.com</p>
+        <p className="mt-1 hidden text-ink-soft sm:block">Rotterdam · dana.whitcombe@example.com</p>
       </div>
 
-      <Section title="Summary">
+      {/* On a phone the printout is cropped to start at Experience, so the first highlighted
+          quote sits near the first scroll; the summary and contact line are the parts a
+          reviewer skims, and the name stays to say whose resume it is. */}
+      <Section title="Summary" className="hidden sm:block">
         <p className={besideMargin}>
           Frontend engineer with over ten years of building browser software for operations teams: dispatch consoles, clinic
           scheduling and quoting tools. Happiest where a dense interface has to stay fast, accessible and easy to change.

@@ -30,9 +30,11 @@ export const TryDemo = () => {
           Sign up
         </PenLink>
       </p>
-      <p role="status" className="min-h-10 max-w-[36ch] text-sm leading-snug text-ink-soft">
-        {state === "waking" && "The free server sleeps when nobody is using it. Waking it can take up to a minute."}
-      </p>
+      <div role="status" className="text-sm leading-snug text-ink-soft empty:-mt-3">
+        {state === "waking" && (
+          <p className="max-w-[36ch]">The free server sleeps when nobody is using it. Waking it can take up to a minute.</p>
+        )}
+      </div>
     </div>
   );
 };

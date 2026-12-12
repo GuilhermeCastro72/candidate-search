@@ -12,7 +12,7 @@ const Pitch = () => (
     <header>
       <Wordmark />
     </header>
-    <h1 className="mt-[clamp(2rem,11vh,7rem)] max-w-[15ch] text-[clamp(2.375rem,1.3rem+2.6vw,3.75rem)] leading-[1.03] font-semibold tracking-[-0.03em]">
+    <h1 className="mt-8 lg:mt-[clamp(2rem,11vh,7rem)] max-w-[15ch] text-[clamp(2.375rem,1.3rem+2.6vw,3.75rem)] leading-[1.03] font-semibold tracking-[-0.03em]">
       Every matching candidate, with the line that proves it.
     </h1>
     <p className="mt-6 max-w-[36rem] text-[1.0625rem] leading-relaxed text-ink-soft">
