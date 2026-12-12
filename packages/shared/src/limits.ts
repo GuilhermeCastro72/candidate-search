@@ -24,6 +24,7 @@ export const COPY = {
   emailTaken: "An account with this email already exists.",
   invalidCredentials: "Incorrect email or password.",
   unauthenticated: "Sign in to continue.",
+  payloadTooLarge: "The request is too large.",
   notFound: "Not found.",
   internalError: "Something went wrong. Try again.",
   malformedJson: "The request body is not valid JSON.",
