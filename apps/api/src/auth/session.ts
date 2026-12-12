@@ -10,12 +10,15 @@ declare module "express-session" {
   }
 }
 
+export const SESSION_COOKIE_NAME = "connect.sid";
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const createSessionMiddleware = (db: Db, config: Config): RequestHandler => {
   const PgStore = connectPgSimple(session);
   return session({
     store: new PgStore({ pool: db.$client, tableName: "sessions", createTableIfMissing: false }),
+    name: SESSION_COOKIE_NAME,
     secret: config.sessionSecret,
     resave: false,
     saveUninitialized: false,

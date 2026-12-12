@@ -8,9 +8,7 @@ import { z } from "zod";
 import { HttpError } from "../errors.js";
 import { hashPassword, passwordSchema, verifyPassword } from "./password.js";
 import { findSessionUser } from "./requireUser.js";
-import { endSession, startSession } from "./session.js";
-
-const SESSION_COOKIE = "connect.sid";
+import { SESSION_COOKIE_NAME, endSession, startSession } from "./session.js";
 
 const email = z.string({ error: COPY.invalidEmail }).trim().toLowerCase().pipe(z.email(COPY.invalidEmail));
 
@@ -68,7 +66,7 @@ export const createAuthRouter = (db: Db): Router => {
 
   router.post("/logout", async (req, res) => {
     await endSession(req);
-    res.clearCookie(SESSION_COOKIE).status(204).end();
+    res.clearCookie(SESSION_COOKIE_NAME).status(204).end();
   });
 
   router.get("/me", async (req, res) => {

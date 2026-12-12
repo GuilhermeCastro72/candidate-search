@@ -9,7 +9,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createErrorHandler } from "../errors.js";
 import { buildTestApp, testConfig } from "../test/testApp.js";
 import { createRequireUser } from "./requireUser.js";
-import { createSessionMiddleware } from "./session.js";
+import { SESSION_COOKIE_NAME, createSessionMiddleware } from "./session.js";
 
 let db: Db;
 let app: ReturnType<typeof buildTestApp>;
@@ -110,7 +110,9 @@ describe("logout and me", () => {
   it("logout ends the session", async () => {
     const agent = request.agent(app);
     await agent.post("/api/auth/signup").send(credentials);
-    expect((await agent.post("/api/auth/logout")).status).toBe(204);
+    const logout = await agent.post("/api/auth/logout");
+    expect(logout.status).toBe(204);
+    expect(String(logout.headers["set-cookie"])).toMatch(new RegExp(`^${SESSION_COOKIE_NAME}=;`));
     expect((await agent.get("/api/auth/me")).body).toEqual({ user: null });
     expect(await sessionCount()).toBe(0);
   });

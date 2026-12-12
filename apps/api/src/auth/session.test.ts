@@ -6,7 +6,7 @@ import express from "express";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../config.js";
-import { createSessionMiddleware, startSession } from "./session.js";
+import { SESSION_COOKIE_NAME, createSessionMiddleware, startSession } from "./session.js";
 
 let db: Db;
 
@@ -35,6 +35,7 @@ describe("session middleware", () => {
   it("sets an httpOnly, lax cookie that lasts a week and persists the session in Postgres", async () => {
     const response = await request(buildApp({})).get("/login");
     const cookie = String(response.headers["set-cookie"]);
+    expect(cookie.startsWith(`${SESSION_COOKIE_NAME}=`)).toBe(true);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
     expect(cookie).toMatch(/Max-Age=604800|Expires=/i);
