@@ -46,6 +46,12 @@ const send = async (path: string, init: RequestInit | undefined): Promise<Respon
 export const apiFetch = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const response = await send(path, init);
   if (!response.ok) throw await toApiError(response);
-  // An empty body (204) reads as null.
-  return JSON.parse((await response.text()) || "null");
+  const text = await response.text();
+  try {
+    // An empty body (204) reads as null.
+    return JSON.parse(text || "null");
+  } catch {
+    // A 2xx that isn't JSON (a proxy's HTML page, say) is not an answer the app can use.
+    throw new ApiError(response.status, "UNKNOWN", COPY.internalError);
+  }
 };

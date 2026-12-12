@@ -1,4 +1,5 @@
 import { http, HttpResponse } from "msw";
+import { COPY } from "@cs/shared";
 import { describe, expect, it, vi } from "vitest";
 import { server } from "../test/server";
 import { ApiError, apiFetch } from "./client";
@@ -46,6 +47,15 @@ describe("apiFetch", () => {
     server.use(http.get("/api/broken", () => new HttpResponse("Bad Gateway", { status: 502 })));
 
     await expect(apiFetch("/api/broken")).rejects.toMatchObject({ status: 502, code: "UNKNOWN" });
+  });
+
+  it("throws a generic ApiError when a 2xx body isn't JSON", async () => {
+    server.use(http.get("/api/html", () => HttpResponse.html("<!doctype html><title>Sleeping</title>")));
+
+    const error = await apiFetch("/api/html").catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 200, code: "UNKNOWN", message: COPY.internalError });
   });
 
   it("throws a NETWORK ApiError when the server can't be reached", async () => {
