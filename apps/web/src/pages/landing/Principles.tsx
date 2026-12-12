@@ -23,7 +23,7 @@ const Caption = ({ children }: { children: ReactNode }) => (
 );
 
 export const Principles = () => (
-  <section aria-labelledby="principles-heading" className="mx-auto max-w-[72rem] px-6 lg:px-12">
+  <section aria-labelledby="principles-heading" className="mx-auto max-w-[90rem] px-6 lg:px-12">
     <h2 id="principles-heading" className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">
       What comes back when you ask
     </h2>
