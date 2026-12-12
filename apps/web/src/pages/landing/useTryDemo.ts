@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useGuestLogin } from "../../api/hooks";
 import { pingHealth } from "./pingHealth";
@@ -26,12 +26,21 @@ export const useTryDemo = () => {
   const navigate = useNavigate();
   const [started, setStarted] = useState(false);
   const inFlight = useRef(false);
+  // Leaving the page while the server wakes cancels the demo: no guest account is created.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const start = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
     setStarted(true);
     await queryClient.fetchQuery(healthQuery);
+    if (!mounted.current) return;
     guestLogin.mutate(undefined, {
       // On success the page is left as it is until /roles replaces it.
       onSuccess: () => navigate("/roles"),
