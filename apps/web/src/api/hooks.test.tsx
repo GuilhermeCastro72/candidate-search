@@ -33,10 +33,11 @@ describe("auth hooks", () => {
     const { result } = renderWithClient(() => ({ me: useMe(), login: useLogin(), logout: useLogout() }));
     await waitFor(() => expect(result.current.me.data).toBeNull());
 
+    // Query observers hear about cache writes on the next tick, so wait for the update.
     await act(() => result.current.login.mutateAsync({ email: user.email, password: "correct horse" }));
-    expect(result.current.me.data).toEqual(user);
+    await waitFor(() => expect(result.current.me.data).toEqual(user));
 
     await act(() => result.current.logout.mutateAsync());
-    expect(result.current.me.data).toBeNull();
+    await waitFor(() => expect(result.current.me.data).toBeNull());
   });
 });
