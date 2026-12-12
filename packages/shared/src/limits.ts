@@ -17,4 +17,7 @@ export const COPY = {
   encrypted: "This PDF is password-protected.",
   tooManyPages: `This PDF has more than ${LIMITS.maxPdfPages} pages.`,
   processingFailed: "Processing failed. Try uploading again later.",
+  notFound: "Not found.",
+  internalError: "Something went wrong. Try again.",
+  malformedJson: "The request body is not valid JSON.",
 } as const;

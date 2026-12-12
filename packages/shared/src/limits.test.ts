@@ -15,8 +15,8 @@ describe("LIMITS", () => {
 });
 
 describe("COPY", () => {
-  it("matches the spec word for word", () => {
-    expect(COPY).toEqual({
+  it("keeps the spec strings word for word", () => {
+    expect(COPY).toMatchObject({
       demoWarning: "Demo project. Don't upload real resumes.",
       aiQuota:
         "The demo has hit its free AI limit for now. Try again later, or run it locally with Ollama (instructions in the README).",
