@@ -1,7 +1,7 @@
 import { COPY } from "@cs/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { currentPath, renderApp } from "../test/renderApp";
 import { server } from "../test/server";
@@ -70,6 +70,53 @@ describe("Landing", () => {
 
     expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
     expect(screen.queryByText(COPY.waking)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["an HTTP error", () => HttpResponse.json({ error: { code: "INTERNAL", message: "down" } }, { status: 502 })],
+    ["a network error", () => HttpResponse.error()],
+  ])("still signs in as a guest when health answers with %s", async (_label, healthResponse) => {
+    server.use(http.get("/api/health", healthResponse));
+    renderApp("/");
+
+    await userEvent.click(screen.getByRole("button", { name: "Try the demo" }));
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(testSession.user()).toEqual({ id: "guest-1", email: null, isGuest: true });
+  });
+
+  const countGuestRequests = () => {
+    const counter = { requests: 0 };
+    server.use(
+      http.post("/api/auth/guest", async () => {
+        counter.requests += 1;
+        await delay(20);
+        return HttpResponse.json({ user: testSession.signIn(guest) }, { status: 201 });
+      }),
+    );
+    return counter;
+  };
+
+  it("sends exactly one guest request for a double click while the server is awake", async () => {
+    const guestLogin = countGuestRequests();
+    renderApp("/");
+
+    await userEvent.dblClick(screen.getByRole("button", { name: "Try the demo" }));
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(guestLogin.requests).toBe(1);
+  });
+
+  it("sends exactly one guest request for a double click while the server is waking", async () => {
+    const health = sleepingHealth();
+    const guestLogin = countGuestRequests();
+    renderApp("/");
+
+    await userEvent.dblClick(screen.getByRole("button", { name: "Try the demo" }));
+    health.wake();
+
+    expect(await screen.findByRole("heading", { name: "Roles" })).toBeInTheDocument();
+    expect(guestLogin.requests).toBe(1);
   });
 
   it("shows the API's message in red pen when guest login fails", async () => {
