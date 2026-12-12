@@ -10,7 +10,8 @@ export const Login = () => {
   return (
     <AuthSheet
       title="Log in"
-      footer={
+      formName="Account sign-in"
+      links={
         <>
           No account?{" "}
           <PenLink to="/signup">

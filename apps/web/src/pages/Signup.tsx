@@ -11,7 +11,8 @@ export const Signup = () => {
   return (
     <AuthSheet
       title="Sign up"
-      footer={
+      formName="New account"
+      links={
         <>
           Have an account?{" "}
           <PenLink to="/login">
@@ -21,7 +22,7 @@ export const Signup = () => {
         </>
       }
     >
-      <p className="mt-6 border border-ink px-4 py-3 font-print text-[1.0625rem] leading-snug font-bold">
+      <p className="mt-6 border border-ink px-4 py-3 text-[1.0625rem] leading-snug font-bold">
         {COPY.demoWarning}
       </p>
       <CredentialsForm

@@ -2,20 +2,34 @@ import type { ReactNode } from "react";
 import { Sheet } from "../../components/Sheet";
 import { Wordmark } from "../../components/Wordmark";
 
-type AuthSheetProps = { title: string; children: ReactNode; footer: ReactNode };
+type AuthSheetProps = {
+  title: string;
+  /** The printed name of the form, shown in its header and footer, e.g. "Account sign-up". */
+  formName: string;
+  children: ReactNode;
+  links: ReactNode;
+};
 
-/** One printed form lying on the desk. */
-export const AuthSheet = ({ title, children, footer }: AuthSheetProps) => (
+/** One printed form on a sheet of paper lying on the desk. */
+export const AuthSheet = ({ title, formName, children, links }: AuthSheetProps) => (
   <div className="min-h-dvh bg-desk px-6 pt-6 pb-16 lg:px-12">
     <header>
       <Wordmark />
     </header>
-    <main className="mt-[clamp(2rem,9vh,6rem)]">
-      <Sheet className="mx-auto max-w-[29rem]">
-        <div className="px-7 pt-9 pb-8 sm:px-11 sm:pt-11 sm:pb-10">
-          <h1 className="border-b border-ink pb-2 font-print text-[2rem] leading-none font-bold">{title}</h1>
+    <main className="mt-8 lg:mt-12">
+      <Sheet className="mx-auto w-full max-w-[36rem]">
+        <div className="flex flex-col px-7 pt-7 pb-6 font-print sm:aspect-[1/1.414] sm:px-14 sm:pt-12 sm:pb-10">
+          <p className="flex justify-between border-b-[3px] border-double border-ink pb-1.5 text-[0.8125rem]">
+            <b>Candidate Search</b>
+            <span>{formName}</span>
+          </p>
+          <h1 className="mt-7 text-[2.25rem] leading-none font-bold tracking-[-0.01em]">{title}</h1>
           {children}
-          <div className="mt-8 border-t border-rule pt-4 text-[0.9375rem] text-ink-soft">{footer}</div>
+          <div className="mt-8 font-sans text-[0.9375rem] text-ink-soft">{links}</div>
+          <p className="mt-10 flex justify-between border-t border-rule pt-2 font-sans text-xs text-ink-soft sm:mt-auto">
+            <span>{formName}</span>
+            <span className="tabular-nums">p.1</span>
+          </p>
         </div>
       </Sheet>
     </main>
