@@ -1,7 +1,7 @@
 import { enqueueProcessResume, resumeFiles, resumes } from "@cs/core";
 import type { Db, PgBoss } from "@cs/core";
 import { COPY, LIMITS } from "@cs/shared";
-import type { ResumeDto, UploadResult } from "@cs/shared";
+import type { ResumeDto, UploadRejectedBody, UploadResult } from "@cs/shared";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
@@ -93,7 +93,8 @@ export const createRoleResumesRouter = (db: Db, boss: PgBoss): Router => {
     const { accepted, rejected } = await storeFiles(req.user!.id, req.params.id, uploadedFiles(req));
     if (accepted.length === 0) {
       const message = rejected[0]?.message ?? COPY.noFilesUploaded;
-      res.status(400).json({ error: { code: "VALIDATION", message }, rejected });
+      const body: UploadRejectedBody = { error: { code: "VALIDATION", message }, rejected };
+      res.status(400).json(body);
       return;
     }
     const queued = await Promise.all(accepted.map(enqueue));

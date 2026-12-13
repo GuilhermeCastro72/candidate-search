@@ -13,3 +13,9 @@ export type ResumeDto = {
 };
 
 export type UploadResult = { uploaded: ResumeDto[]; rejected: { fileName: string; message: string }[] };
+
+/** The 400 body when every file of an upload was rejected: the usual error envelope plus the per-file reasons. */
+export type UploadRejectedBody = {
+  error: { code: "VALIDATION"; message: string };
+  rejected: UploadResult["rejected"];
+};
