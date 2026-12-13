@@ -12,11 +12,13 @@
   "dependencies": {
     "@cs/core": "^0.0.0",
     "@cs/shared": "^0.0.0",
+    "@types/multer": "^2.3.0",
     "bcryptjs": "^3.0.3",
     "connect-pg-simple": "^10.0.0",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "multer": "^2.5.0",
     "worker": "^0.0.0",
     "zod": "^4.6.7"
   },
