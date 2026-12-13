@@ -6,11 +6,12 @@ import { createRequireUser } from "./auth/requireUser.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import type { Config } from "./config.js";
 import { createErrorHandler, notFoundHandler } from "./errors.js";
+import { createRoleResumesRouter } from "./resumes/routes.js";
 import { createRolesRouter } from "./roles/routes.js";
 
 export type AppDeps = { db: Db; ai: AiProvider; boss: PgBoss; config: Config };
 
-export const createApp = ({ db, config }: AppDeps): Express => {
+export const createApp = ({ db, boss, config }: AppDeps): Express => {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
@@ -23,7 +24,7 @@ export const createApp = ({ db, config }: AppDeps): Express => {
   });
   api.use("/auth", createAuthRouter(db));
   const requireUser = createRequireUser(db);
-  api.use("/roles", requireUser, createRolesRouter(db));
+  api.use("/roles", requireUser, createRolesRouter(db), createRoleResumesRouter(db, boss));
   api.use(notFoundHandler);
   app.use("/api", api);
 
