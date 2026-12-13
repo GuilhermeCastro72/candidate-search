@@ -193,6 +193,24 @@ describe("POST /api/roles/:id/resumes", () => {
     expect(await queuedJobs()).toEqual([]);
   });
 
+  it("answers 404, not a foreign-key 500, when the role is deleted while the upload waits", async () => {
+    const { agent } = await signedUpAgent(app);
+    const roleId = await createRole(agent);
+    let pending: Promise<request.Response> | undefined;
+
+    await db.transaction(async (tx) => {
+      // Holds the role row's delete lock, so the upload's transaction has to wait for it.
+      await tx.delete(roles).where(eq(roles.id, roleId));
+      pending = Promise.resolve(upload(agent, roleId, [pdf("a.pdf")]));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+
+    const response = await pending!;
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+    expect(await db.select().from(resumes)).toHaveLength(0);
+  });
+
   it("never lets a guest upload: 403 READ_ONLY on a demo role, 404 elsewhere", async () => {
     const { agent: owner } = await signedUpAgent(app);
     const ownRole = await createRole(owner);

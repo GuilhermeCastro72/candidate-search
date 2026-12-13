@@ -1,4 +1,4 @@
-import { enqueueProcessResume, resumeFiles, resumes } from "@cs/core";
+import { enqueueProcessResume, resumeFiles, resumes, roles } from "@cs/core";
 import type { Db, PgBoss } from "@cs/core";
 import { COPY, LIMITS } from "@cs/shared";
 import type { ResumeDto, UploadRejectedBody, UploadResult } from "@cs/shared";
@@ -49,6 +49,9 @@ export const createRoleResumesRouter = (db: Db, boss: PgBoss): Router => {
     db.transaction(async (tx) => {
       const accepted: ResumeRow[] = [];
       const rejected: UploadResult["rejected"] = [];
+      // A share lock keeps the role from being deleted mid-upload, and a role already gone is a 404, not a foreign-key error.
+      const [role] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.id, roleId)).for("share");
+      if (!role) throw new HttpError(404, "NOT_FOUND", COPY.notFound);
       const inspected = files.map(inspectUpload);
       if (inspected.some((file) => file.ok)) {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
