@@ -15,11 +15,23 @@ export const MAX_REQUEST_FILE_BYTES = LIMITS.maxFileBytes + 1024 * 1024;
 /** What one request may carry: every file at its hard cap, plus room for the multipart framing. */
 export const MAX_REQUEST_BYTES = LIMITS.maxFilesPerUpload * MAX_REQUEST_FILE_BYTES + 1024 * 1024;
 
+/** At most 255 characters, cutting the stem so the extension survives. */
+const capLength = (name: string): string => {
+  const characters = Array.from(name);
+  if (characters.length <= MAX_NAME_LENGTH) return name;
+  const dot = name.lastIndexOf(".");
+  const extension = dot > 0 ? Array.from(name.slice(dot)) : [];
+  const keepExtension = extension.length < MAX_NAME_LENGTH / 2;
+  const suffix = keepExtension ? extension : [];
+  const stem = keepExtension ? Array.from(name.slice(0, dot)) : characters;
+  return [...stem.slice(0, MAX_NAME_LENGTH - suffix.length), ...suffix].join("").trim();
+};
+
 /** Only the base name of a client-sent name, without control characters, at most 255 characters. */
 export const sanitizeFileName = (raw: string): string => {
   const withoutControls = raw.replace(UNSAFE_CHARACTERS, "");
   const base = withoutControls.slice(Math.max(withoutControls.lastIndexOf("/"), withoutControls.lastIndexOf("\\")) + 1);
-  const name = Array.from(base.trim()).slice(0, MAX_NAME_LENGTH).join("").trim();
+  const name = capLength(base.trim());
   return name === "" || name === "." || name === ".." ? FALLBACK_NAME : name;
 };
 

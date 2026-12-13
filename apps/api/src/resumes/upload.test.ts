@@ -27,8 +27,15 @@ describe("sanitizeFileName", () => {
     expect(sanitizeFileName(raw)).toBe("resume.pdf");
   });
 
-  it("caps the name at 255 characters", () => {
-    expect(sanitizeFileName(`${"x".repeat(400)}.pdf`)).toHaveLength(255);
+  it("caps the name at 255 characters and keeps the extension", () => {
+    const name = sanitizeFileName(`${"x".repeat(400)}.pdf`);
+    expect(name).toHaveLength(255);
+    expect(name).toBe(`${"x".repeat(251)}.pdf`);
+  });
+
+  it("caps a name without an extension, and counts characters outside the BMP once", () => {
+    expect(sanitizeFileName("y".repeat(400))).toBe("y".repeat(255));
+    expect(Array.from(sanitizeFileName("😀".repeat(300)))).toHaveLength(255);
   });
 });
 
