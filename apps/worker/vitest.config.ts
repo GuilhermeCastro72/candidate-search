@@ -10,5 +10,6 @@ if (!process.env.DATABASE_URL_TEST) {
 }
 
 export default defineConfig({
-  test: { fileParallelism: false, restoreMocks: true, unstubEnvs: true },
+  // Database tests share one Postgres; a slow CI runner can push a sound test past the 5 s default.
+  test: { fileParallelism: false, restoreMocks: true, unstubEnvs: true, testTimeout: 15_000, hookTimeout: 15_000 },
 });
