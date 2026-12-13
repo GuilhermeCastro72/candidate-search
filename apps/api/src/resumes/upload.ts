@@ -12,6 +12,9 @@ const UNSAFE_CHARACTERS = /[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu;
 /** Multer aborts the whole request past this size, so a file just over 5 MB is still rejected on its own. */
 export const MAX_REQUEST_FILE_BYTES = LIMITS.maxFileBytes + 1024 * 1024;
 
+/** What one request may carry: every file at its hard cap, plus room for the multipart framing. */
+export const MAX_REQUEST_BYTES = LIMITS.maxFilesPerUpload * MAX_REQUEST_FILE_BYTES + 1024 * 1024;
+
 /** Only the base name of a client-sent name, without control characters, at most 255 characters. */
 export const sanitizeFileName = (raw: string): string => {
   const withoutControls = raw.replace(UNSAFE_CHARACTERS, "");
@@ -34,9 +37,9 @@ export const inspectUpload = (file: UploadedFile): Inspection => {
 
 const receive = multer({
   storage: multer.memoryStorage(),
-  limits: { files: LIMITS.maxResumesPerAccount, fileSize: MAX_REQUEST_FILE_BYTES, fields: 10 },
+  limits: { files: LIMITS.maxFilesPerUpload, fileSize: MAX_REQUEST_FILE_BYTES, fields: 10 },
   defParamCharset: "utf8",
-}).array("files", LIMITS.maxResumesPerAccount);
+}).array("files", LIMITS.maxFilesPerUpload);
 
 const multerFailure = (error: unknown): HttpError => {
   if (!(error instanceof multer.MulterError)) return new HttpError(400, "VALIDATION", COPY.invalidBody);
@@ -52,6 +55,18 @@ const multerFailure = (error: unknown): HttpError => {
   }
 };
 
+/** Refuses an oversized request from its declared length, before multer buffers any of it. */
+const limitRequestSize: RequestHandler = (req, _res, next) => {
+  const length = Number(req.headers["content-length"]);
+  if (Number.isFinite(length) && length > MAX_REQUEST_BYTES) {
+    // Discarding the rest of the body lets the client read the 413 instead of hitting a reset connection.
+    req.once("end", () => next(new HttpError(413, "PAYLOAD_TOO_LARGE", COPY.payloadTooLarge)));
+    req.resume();
+    return;
+  }
+  next();
+};
+
 const readMultipart: RequestHandler = (req, res, next) => {
   receive(req, res, (error?: unknown) => next(error === undefined ? undefined : multerFailure(error)));
 };
@@ -64,4 +79,4 @@ const requireFiles: RequestHandler = (req, _res, next) => {
 export const uploadedFiles = (req: Request): Express.Multer.File[] => (Array.isArray(req.files) ? req.files : []);
 
 /** Reads the multipart `files` field into memory; answers 400 or 413 for anything it cannot take. */
-export const parseUpload: RequestHandler[] = [readMultipart, requireFiles];
+export const parseUpload: RequestHandler[] = [limitRequestSize, readMultipart, requireFiles];

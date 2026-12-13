@@ -6,6 +6,7 @@ describe("LIMITS", () => {
     expect(LIMITS).toEqual({
       maxFileBytes: 5242880,
       maxResumesPerAccount: 50,
+      maxFilesPerUpload: 10,
       questionsPerHour: 20,
       guestTtlHours: 24,
       maxPdfPages: 50,
@@ -29,6 +30,7 @@ describe("COPY", () => {
       onlyPdf: "Only PDF files are supported.",
       fileTooLarge: "File is larger than 5 MB.",
       resumeLimit: "You've reached the 50-resume limit.",
+      tooManyFiles: "Upload at most 10 files at a time.",
     });
   });
 });
