@@ -1,11 +1,13 @@
 import { COPY, LIMITS } from "@cs/shared";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import express from "express";
 import type { Request, Response } from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createErrorHandler } from "../errors.js";
 import { pdfBytes } from "../test/pdfs.js";
-import { MAX_REQUEST_BYTES, MAX_REQUEST_FILE_BYTES, inspectUpload, parseUpload, sanitizeFileName, uploadedFiles } from "./upload.js";
+import { DRAIN_LIMIT_BYTES, MAX_REQUEST_BYTES, MAX_REQUEST_FILE_BYTES, inspectUpload, parseUpload, sanitizeFileName, uploadedFiles } from "./upload.js";
 
 describe("sanitizeFileName", () => {
   it.each([
@@ -119,6 +121,44 @@ describe("parseUpload", () => {
     expect(response.status).toBe(413);
     expect(response.body.error).toEqual({ code: "PAYLOAD_TOO_LARGE", message: COPY.payloadTooLarge });
   }, 20_000);
+
+  it("stops reading a client that declares a huge body and keeps streaming", async () => {
+    const server = app.listen(0);
+    const { port } = server.address() as AddressInfo;
+    const chunk = Buffer.alloc(1024 * 1024, 1);
+    const sendCeiling = DRAIN_LIMIT_BYTES * 3;
+    let sent = 0;
+
+    const status = await new Promise<number | "closed">((resolve) => {
+      const req = http.request({
+        port,
+        method: "POST",
+        path: "/upload",
+        headers: { "content-type": "multipart/form-data; boundary=x", "content-length": 4 * 1024 * 1024 * 1024 },
+      });
+      req.on("response", (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      });
+      req.on("error", () => resolve("closed"));
+      req.on("close", () => resolve("closed"));
+      const pump = () => {
+        while (!req.destroyed && sent < sendCeiling) {
+          sent += chunk.length;
+          if (!req.write(chunk)) {
+            req.once("drain", pump);
+            return;
+          }
+        }
+        req.destroy();
+      };
+      pump();
+    });
+    await new Promise((resolve) => server.close(resolve));
+
+    expect([413, "closed"]).toContain(status);
+    expect(sent).toBeLessThan(sendCeiling);
+  }, 60_000);
 
   it("answers 400 VALIDATION for a file in the wrong field", async () => {
     const response = await request(app).post("/upload").attach("resume", pdfBytes("a"), "a.pdf");

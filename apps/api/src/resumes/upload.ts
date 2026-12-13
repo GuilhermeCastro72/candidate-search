@@ -14,6 +14,8 @@ export const MAX_REQUEST_FILE_BYTES = LIMITS.maxFileBytes + 1024 * 1024;
 
 /** What one request may carry: every file at its hard cap, plus room for the multipart framing. */
 export const MAX_REQUEST_BYTES = LIMITS.maxFilesPerUpload * MAX_REQUEST_FILE_BYTES + 1024 * 1024;
+/** How much of a refused body is read and discarded so the client can see the 413; past it the connection is cut. */
+export const DRAIN_LIMIT_BYTES = 2 * MAX_REQUEST_BYTES;
 
 /** At most 255 characters, cutting the stem so the extension survives. */
 const capLength = (name: string): string => {
@@ -68,15 +70,32 @@ const multerFailure = (error: unknown): HttpError => {
 };
 
 /** Refuses an oversized request from its declared length, before multer buffers any of it. */
-const limitRequestSize: RequestHandler = (req, _res, next) => {
+const limitRequestSize: RequestHandler = (req, res, next) => {
   const length = Number(req.headers["content-length"]);
-  if (Number.isFinite(length) && length > MAX_REQUEST_BYTES) {
-    // Discarding the rest of the body lets the client read the 413 instead of hitting a reset connection.
-    req.once("end", () => next(new HttpError(413, "PAYLOAD_TOO_LARGE", COPY.payloadTooLarge)));
-    req.resume();
+  if (!Number.isFinite(length) || length <= MAX_REQUEST_BYTES) {
+    next();
     return;
   }
-  next();
+  const refusal = new HttpError(413, "PAYLOAD_TOO_LARGE", COPY.payloadTooLarge);
+  let drained = 0;
+  let answered = false;
+  const answer = () => {
+    if (answered) return;
+    answered = true;
+    req.off("data", onData);
+    next(refusal);
+  };
+  // Reading and discarding the body lets the client see the 413 instead of a reset connection, up to a point.
+  const onData = (chunk: Buffer) => {
+    drained += chunk.length;
+    if (drained > DRAIN_LIMIT_BYTES) {
+      res.set("Connection", "close");
+      res.once("finish", () => req.socket.destroy());
+      answer();
+    }
+  };
+  req.on("data", onData);
+  req.once("end", answer);
 };
 
 const readMultipart: RequestHandler = (req, res, next) => {
