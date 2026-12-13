@@ -6,7 +6,7 @@ import { createRequireUser } from "./auth/requireUser.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import type { Config } from "./config.js";
 import { createErrorHandler, notFoundHandler } from "./errors.js";
-import { createRoleResumesRouter } from "./resumes/routes.js";
+import { createResumesRouter, createRoleResumesRouter } from "./resumes/routes.js";
 import { createRolesRouter } from "./roles/routes.js";
 
 export type AppDeps = { db: Db; ai: AiProvider; boss: PgBoss; config: Config };
@@ -24,6 +24,7 @@ export const createApp = ({ db, boss, config }: AppDeps): Express => {
   });
   api.use("/auth", createAuthRouter(db));
   const requireUser = createRequireUser(db);
+  api.use("/resumes", requireUser, createResumesRouter(db));
   api.use("/roles", requireUser, createRolesRouter(db), createRoleResumesRouter(db, boss));
   api.use(notFoundHandler);
   app.use("/api", api);
