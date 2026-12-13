@@ -12,7 +12,6 @@
   "dependencies": {
     "@cs/core": "^0.0.0",
     "@cs/shared": "^0.0.0",
-    "@types/multer": "^2.3.0",
     "bcryptjs": "^3.0.3",
     "connect-pg-simple": "^10.0.0",
     "drizzle-orm": "^0.45.4",
@@ -26,6 +25,7 @@
     "@types/connect-pg-simple": "^7.0.3",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
+    "@types/multer": "^2.3.0",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15"
