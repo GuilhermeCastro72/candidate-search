@@ -49,7 +49,7 @@ const multerFailure = (error: unknown): HttpError => {
     case "LIMIT_UNEXPECTED_FILE":
       return new HttpError(400, "VALIDATION", COPY.unexpectedFile);
     case "LIMIT_FILE_SIZE":
-      return new HttpError(413, "PAYLOAD_TOO_LARGE", COPY.payloadTooLarge);
+      return new HttpError(413, "PAYLOAD_TOO_LARGE", COPY.fileTooLarge);
     default:
       return new HttpError(400, "VALIDATION", COPY.invalidBody);
   }

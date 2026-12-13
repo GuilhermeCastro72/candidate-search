@@ -126,7 +126,7 @@ describe("parseUpload", () => {
       .post("/upload")
       .attach("files", Buffer.alloc(MAX_REQUEST_FILE_BYTES + 1, 1), "huge.pdf");
     expect(response.status).toBe(413);
-    expect(response.body.error).toEqual({ code: "PAYLOAD_TOO_LARGE", message: COPY.payloadTooLarge });
+    expect(response.body.error).toEqual({ code: "PAYLOAD_TOO_LARGE", message: COPY.fileTooLarge });
   });
 
   it("answers 400 for a malformed multipart body", async () => {
