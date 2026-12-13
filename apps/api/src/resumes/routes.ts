@@ -33,7 +33,7 @@ export const createRoleResumesRouter = (db: Db, boss: PgBoss): Router => {
     res.json(rows.map(toResumeDto));
   });
 
-  // Checked before the body is read, so a request that cannot succeed does not buffer up to 50 files first.
+  // Checked before the body is read, so a request that cannot succeed does not buffer up to LIMITS.maxFilesPerUpload files first.
   const authorizeUpload = async (req: Request<RoleParams>, _res: Response, next: NextFunction) => {
     const user = req.user!;
     await loadRole(db, user, req.params.id, "write");
