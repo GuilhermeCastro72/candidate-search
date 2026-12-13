@@ -52,6 +52,22 @@ const seedResumes = async (roleId: string, ownerId: string, count: number): Prom
     .values(Array.from({ length: count }, (_, i) => ({ roleId, ownerId, fileName: `seed-${i}.pdf`, mimeType: "application/pdf" })));
 };
 
+/** Waits until some backend is blocked on a lock while running a query containing `fragment`. */
+const waitForBlockedQuery = async (fragment: string, waitEvent?: string): Promise<void> => {
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    const result = await db.execute(
+      sql`select query, wait_event from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
+    );
+    const blocked = result.rows.some(
+      (row) => String(row.query).includes(fragment) && (waitEvent === undefined || row.wait_event === waitEvent),
+    );
+    if (blocked) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`No backend blocked on a lock while running ${fragment}`);
+};
+
 const seedDemoRole = async () => {
   const [system] = await db.insert(users).values({ isSystem: true }).returning();
   const [role] = await db.insert(roles).values({ ownerId: system!.id, title: "Demo", isDemo: true }).returning();
@@ -202,7 +218,7 @@ describe("POST /api/roles/:id/resumes", () => {
       // Holds the role row's delete lock, so the upload's transaction has to wait for it.
       await tx.delete(roles).where(eq(roles.id, roleId));
       pending = Promise.resolve(upload(agent, roleId, [pdf("a.pdf")]));
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await waitForBlockedQuery("for share");
     });
 
     const response = await pending!;
@@ -210,6 +226,49 @@ describe("POST /api/roles/:id/resumes", () => {
     expect(response.body.error.code).toBe("NOT_FOUND");
     expect(await db.select().from(resumes)).toHaveLength(0);
   });
+
+  it("holds a role delete back until an upload in flight has committed", async () => {
+    const { agent } = await signedUpAgent(app);
+    const roleId = await createRole(agent);
+    // The test's transaction owns advisory lock 424242; the trigger parks each insert until it is released.
+    await db.execute(sql`drop trigger if exists park_resume_insert on resumes`);
+    await db.execute(sql`drop function if exists park_resume_insert()`);
+    await db.execute(sql`create function park_resume_insert() returns trigger language plpgsql as $$ begin perform pg_advisory_lock(424242); perform pg_advisory_unlock(424242); return new; end $$`);
+    await db.execute(sql`create trigger park_resume_insert before insert on resumes for each row execute function park_resume_insert()`);
+
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let held!: () => void;
+    const holding = new Promise<void>((resolve) => (held = resolve));
+    const holder = db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(424242)`);
+      held();
+      await released;
+    });
+
+    try {
+      await holding;
+      const uploading = Promise.resolve(upload(agent, roleId, [pdf("a.pdf")]));
+      await waitForBlockedQuery(`insert into "resumes"`, "advisory");
+      const deleting = db.delete(roles).where(eq(roles.id, roleId));
+      const deleted = Promise.resolve(deleting);
+      // Blocked behind the upload's share lock, or (without the lock) already finished.
+      await Promise.race([waitForBlockedQuery('delete from "roles"'), deleted]);
+      release();
+      await holder;
+
+      const response = await uploading;
+      await deleted;
+      expect(response.status).toBe(200);
+      expect(response.body.uploaded).toHaveLength(1);
+      expect(await db.select().from(roles)).toHaveLength(0);
+    } finally {
+      release();
+      await holder;
+      await db.execute(sql`drop trigger if exists park_resume_insert on resumes`);
+      await db.execute(sql`drop function if exists park_resume_insert()`);
+    }
+  }, 20_000);
 
   it("never lets a guest upload: 403 READ_ONLY on a demo role, 404 elsewhere", async () => {
     const { agent: owner } = await signedUpAgent(app);
