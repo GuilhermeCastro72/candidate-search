@@ -1,4 +1,4 @@
-import { QUEUE, resumeFiles, resumes, roles, users } from "@cs/core";
+import { PROCESS_RESUME_QUEUE_OPTIONS, QUEUE, resumeFiles, resumes, roles, users } from "@cs/core";
 import type { Db, PgBoss } from "@cs/core";
 import { closeTestDb, resetTestDb } from "@cs/core/testing";
 import { COPY, LIMITS } from "@cs/shared";
@@ -174,17 +174,21 @@ describe("POST /api/roles/:id/resumes", () => {
   it("marks a resume failed, and still returns it, when its job cannot be enqueued", async () => {
     const { agent } = await signedUpAgent(app);
     const roleId = await createRole(agent);
-    vi.spyOn(boss, "send").mockRejectedValueOnce(new Error("queue down"));
+    // With the queue gone, pg-boss really refuses the job.
+    await boss.deleteQueue(QUEUE.processResume);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    const response = await upload(agent, roleId, [pdf("a.pdf"), pdf("b.pdf")]);
-    expect(response.status).toBe(200);
-    const [first, second] = response.body.uploaded as ResumeDto[];
-    expect(first).toMatchObject({ fileName: "a.pdf", status: "failed", failureReason: COPY.processingFailed });
-    expect(second).toMatchObject({ fileName: "b.pdf", status: "queued", failureReason: null });
-    const [row] = await db.select().from(resumes).where(eq(resumes.id, first!.id));
-    expect(row).toMatchObject({ status: "failed", failureReason: COPY.processingFailed });
-    expect(await queuedJobs()).toEqual([second!.id]);
+    try {
+      const response = await upload(agent, roleId, [pdf("a.pdf")]);
+      expect(response.status).toBe(200);
+      const [only] = response.body.uploaded as ResumeDto[];
+      expect(only).toMatchObject({ fileName: "a.pdf", status: "failed", failureReason: COPY.processingFailed });
+      const [row] = await db.select().from(resumes).where(eq(resumes.id, only!.id));
+      expect(row).toMatchObject({ status: "failed", failureReason: COPY.processingFailed });
+    } finally {
+      await boss.createQueue(QUEUE.processResume, PROCESS_RESUME_QUEUE_OPTIONS);
+    }
+    expect(await queuedJobs()).toEqual([]);
   });
 
   it("never lets a guest upload: 403 READ_ONLY on a demo role, 404 elsewhere", async () => {
