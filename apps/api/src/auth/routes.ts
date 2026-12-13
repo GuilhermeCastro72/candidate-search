@@ -6,6 +6,7 @@ import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { HttpError } from "../errors.js";
+import { parseBody } from "../validation.js";
 import { hashPassword, passwordSchema, verifyPassword } from "./password.js";
 import { findSessionUser } from "./requireUser.js";
 import { SESSION_COOKIE_NAME, endSession, startSession } from "./session.js";
@@ -17,12 +18,6 @@ const loginBody = z.object(
   { email, password: z.string({ error: COPY.passwordRequired }).min(1, COPY.passwordRequired).max(1024, COPY.invalidBody) },
   { error: COPY.invalidBody },
 );
-
-const parseBody = <T extends z.ZodType>(schema: T, body: unknown): z.infer<T> => {
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) throw new HttpError(400, "VALIDATION", parsed.error.issues[0]?.message ?? COPY.invalidBody);
-  return parsed.data;
-};
 
 export const createAuthRouter = (db: Db): Router => {
   const router = Router();

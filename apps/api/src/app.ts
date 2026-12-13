@@ -2,9 +2,11 @@ import type { AiProvider, Db, PgBoss } from "@cs/core";
 import express from "express";
 import type { Express } from "express";
 import { createAuthRouter } from "./auth/routes.js";
+import { createRequireUser } from "./auth/requireUser.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import type { Config } from "./config.js";
 import { createErrorHandler, notFoundHandler } from "./errors.js";
+import { createRolesRouter } from "./roles/routes.js";
 
 export type AppDeps = { db: Db; ai: AiProvider; boss: PgBoss; config: Config };
 
@@ -20,6 +22,8 @@ export const createApp = ({ db, config }: AppDeps): Express => {
     res.json({ ok: true });
   });
   api.use("/auth", createAuthRouter(db));
+  const requireUser = createRequireUser(db);
+  api.use("/roles", requireUser, createRolesRouter(db));
   api.use(notFoundHandler);
   app.use("/api", api);
 
