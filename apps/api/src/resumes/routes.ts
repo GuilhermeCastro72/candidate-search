@@ -5,8 +5,9 @@ import type { ResumeDto, UploadResult } from "@cs/shared";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
-import { loadRole } from "../access.js";
+import { isUuid, loadRole } from "../access.js";
 import { HttpError } from "../errors.js";
+import { contentDisposition } from "./fileHeaders.js";
 import { inspectUpload, parseUpload, uploadedFiles } from "./upload.js";
 
 type ResumeRow = typeof resumes.$inferSelect;
@@ -98,6 +99,44 @@ export const createRoleResumesRouter = (db: Db, boss: PgBoss): Router => {
     const queued = await Promise.all(accepted.map(enqueue));
     const result: UploadResult = { uploaded: queued.map(toResumeDto), rejected };
     res.json(result);
+  });
+
+  return router;
+};
+
+/** The resume if the user may act on it, 404 (also for a malformed id) or 403 READ_ONLY otherwise. */
+const loadResume = async (db: Db, user: { id: string; isGuest: boolean }, id: string, mode: "read" | "write"): Promise<ResumeRow> => {
+  const [row] = isUuid(id) ? await db.select().from(resumes).where(eq(resumes.id, id)) : [];
+  if (!row) throw new HttpError(404, "NOT_FOUND", COPY.notFound);
+  await loadRole(db, user, row.roleId, mode);
+  return row;
+};
+
+export const createResumesRouter = (db: Db): Router => {
+  const router = Router();
+
+  router.get("/:id", async (req, res) => {
+    const resume = await loadResume(db, req.user!, req.params.id, "read");
+    res.json(toResumeDto(resume));
+  });
+
+  router.get("/:id/file", async (req, res) => {
+    const resume = await loadResume(db, req.user!, req.params.id, "read");
+    const [file] = await db.select({ bytes: resumeFiles.bytes }).from(resumeFiles).where(eq(resumeFiles.resumeId, resume.id));
+    if (!file) throw new HttpError(404, "NOT_FOUND", COPY.notFound);
+    res.set({
+      "Content-Type": resume.mimeType,
+      "X-Content-Type-Options": "nosniff",
+      "Content-Disposition": contentDisposition(resume.fileName),
+      "Cache-Control": "private",
+    });
+    res.send(file.bytes);
+  });
+
+  router.delete("/:id", async (req, res) => {
+    const resume = await loadResume(db, req.user!, req.params.id, "write");
+    await db.delete(resumes).where(eq(resumes.id, resume.id));
+    res.status(204).end();
   });
 
   return router;
