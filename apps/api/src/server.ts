@@ -1,4 +1,4 @@
-import { createDb, createQueue, getAiProvider } from "@cs/core";
+import { PROCESS_RESUME_QUEUE_OPTIONS, QUEUE, createDb, createQueue, getAiProvider } from "@cs/core";
 import { startWorker } from "worker/worker";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
@@ -9,6 +9,8 @@ const boss = createQueue(config.databaseUrl);
 const ai = getAiProvider(process.env);
 
 await boss.start();
+// Uploads enqueue jobs even when no worker runs here; creating a queue that already exists is a no-op.
+await boss.createQueue(QUEUE.processResume, PROCESS_RESUME_QUEUE_OPTIONS);
 if (config.runWorkerInProcess) await startWorker({ db, ai, boss });
 
 const server = createApp({ db, ai, boss, config }).listen(config.port, () => {
