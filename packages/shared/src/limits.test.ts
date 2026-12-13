@@ -26,6 +26,9 @@ describe("COPY", () => {
       encrypted: "This PDF is password-protected.",
       tooManyPages: "This PDF has more than 50 pages.",
       processingFailed: "Processing failed. Try uploading again later.",
+      onlyPdf: "Only PDF files are supported.",
+      fileTooLarge: "File is larger than 5 MB.",
+      resumeLimit: "You've reached the 50-resume limit.",
     });
   });
 });
