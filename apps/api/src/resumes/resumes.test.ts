@@ -145,14 +145,16 @@ describe("POST /api/roles/:id/resumes", () => {
     const roleId = await createRole(agent);
     await seedResumes(roleId, userId, LIMITS.maxResumesPerAccount - 1);
     // Slows each insert so that, without the lock, every upload counts the account before any of them inserts.
+    await db.execute(sql`drop trigger if exists slow_resume_insert on resumes`);
+    await db.execute(sql`drop function if exists slow_resume_insert()`);
     await db.execute(sql`create or replace function slow_resume_insert() returns trigger language plpgsql as $$ begin perform pg_sleep(0.1); return new; end $$`);
     await db.execute(sql`create trigger slow_resume_insert before insert on resumes for each row execute function slow_resume_insert()`);
 
     const responses = await Promise.all(
       Array.from({ length: 5 }, (_, i) => upload(agent, roleId, [pdf(`parallel-${i}.pdf`)])),
     ).finally(async () => {
-      await db.execute(sql`drop trigger slow_resume_insert on resumes`);
-      await db.execute(sql`drop function slow_resume_insert()`);
+      await db.execute(sql`drop trigger if exists slow_resume_insert on resumes`);
+      await db.execute(sql`drop function if exists slow_resume_insert()`);
     });
 
     expect(responses.filter((response) => response.status === 200)).toHaveLength(1);
