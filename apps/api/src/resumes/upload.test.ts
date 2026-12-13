@@ -5,7 +5,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createErrorHandler } from "../errors.js";
 import { pdfBytes } from "../test/pdfs.js";
-import { MAX_REQUEST_FILE_BYTES, inspectUpload, parseUpload, sanitizeFileName, uploadedFiles } from "./upload.js";
+import { MAX_REQUEST_BYTES, MAX_REQUEST_FILE_BYTES, inspectUpload, parseUpload, sanitizeFileName, uploadedFiles } from "./upload.js";
 
 describe("sanitizeFileName", () => {
   it.each([
@@ -91,11 +91,27 @@ describe("parseUpload", () => {
 
   it("answers 400 VALIDATION for more files than one request may carry", async () => {
     const req = request(app).post("/upload");
-    for (let i = 0; i <= LIMITS.maxResumesPerAccount; i++) req.attach("files", pdfBytes(String(i)), `${i}.pdf`);
+    for (let i = 0; i <= LIMITS.maxFilesPerUpload; i++) req.attach("files", pdfBytes(String(i)), `${i}.pdf`);
     const response = await req;
     expect(response.status).toBe(400);
     expect(response.body.error).toEqual({ code: "VALIDATION", message: COPY.tooManyFiles });
   });
+
+  it("takes exactly the most files one request may carry", async () => {
+    const req = request(app).post("/upload");
+    for (let i = 0; i < LIMITS.maxFilesPerUpload; i++) req.attach("files", pdfBytes(String(i)), `${i}.pdf`);
+    expect((await req).status).toBe(200);
+  });
+
+  it("answers 413 from Content-Length alone, before reading any file", async () => {
+    const chunk = Buffer.alloc(MAX_REQUEST_FILE_BYTES, 1);
+    const req = request(app).post("/upload");
+    for (let i = 0; i <= LIMITS.maxFilesPerUpload; i++) req.attach("files", chunk, `${i}.pdf`);
+    const response = await req;
+    expect(MAX_REQUEST_BYTES).toBeLessThan(chunk.length * (LIMITS.maxFilesPerUpload + 1));
+    expect(response.status).toBe(413);
+    expect(response.body.error).toEqual({ code: "PAYLOAD_TOO_LARGE", message: COPY.payloadTooLarge });
+  }, 20_000);
 
   it("answers 400 VALIDATION for a file in the wrong field", async () => {
     const response = await request(app).post("/upload").attach("resume", pdfBytes("a"), "a.pdf");

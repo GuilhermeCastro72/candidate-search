@@ -1,6 +1,7 @@
 export const LIMITS = {
   maxFileBytes: 5 * 1024 * 1024,
   maxResumesPerAccount: 50,
+  maxFilesPerUpload: 10,
   questionsPerHour: 20,
   guestTtlHours: 24,
   maxPdfPages: 50,
@@ -34,7 +35,7 @@ export const COPY = {
   guestsCannotCreate: "Sign up to create roles and upload resumes.",
   readOnly: "This role is read-only.",
   noFilesUploaded: "Choose at least one file to upload.",
-  tooManyFiles: `You can upload at most ${LIMITS.maxResumesPerAccount} files at a time.`,
+  tooManyFiles: `Upload at most ${LIMITS.maxFilesPerUpload} files at a time.`,
   unexpectedFile: "Unexpected upload field. Send the files in the \"files\" field.",
   onlyPdf: "Only PDF files are supported.",
   fileTooLarge: "File is larger than 5 MB.",
