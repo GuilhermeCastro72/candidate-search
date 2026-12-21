@@ -7,7 +7,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "seed"
   ],
   "scripts": {
     "dev": "npm run dev --workspaces --if-present",
