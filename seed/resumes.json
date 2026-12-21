@@ -1,0 +1,1317 @@
+[
+  {
+    "name": "Priya Raman",
+    "title": "Senior Frontend Engineer",
+    "location": "Toronto, Canada",
+    "email": "priya.raman@example.com",
+    "summary": "Frontend engineer who likes owning a product area from the first sketch to the on-call rota. Most of my recent work is checkout and account flows for retailers, with a growing share of people leadership.",
+    "experience": [
+      {
+        "company": "Maplecrest Commerce",
+        "role": "Frontend Lead",
+        "start": "Feb 2023",
+        "end": "Present",
+        "bullets": [
+          "Lead a team of five engineers building the storefront checkout in React and TypeScript.",
+          "Cut checkout bundle size from 610 KB to 240 KB by splitting routes and replacing two date libraries.",
+          "Run fortnightly one-to-ones and wrote the promotion cases for two teammates, both approved.",
+          "Introduced Storybook and visual regression tests, which caught 31 layout bugs in the first quarter."
+        ]
+      },
+      {
+        "company": "Tallgrass Pay",
+        "role": "Frontend Engineer",
+        "start": "Jun 2019",
+        "end": "Jan 2023",
+        "bullets": [
+          "Built the merchant dashboard in React, Redux and later React Query.",
+          "Owned the accessibility remediation that took the payment form to WCAG 2.1 AA.",
+          "Added Cypress end-to-end tests for refunds and payouts."
+        ]
+      },
+      {
+        "company": "Harbourline Studio",
+        "role": "Web Developer",
+        "start": "Sep 2017",
+        "end": "May 2019",
+        "bullets": [
+          "Delivered marketing sites for local clients with JavaScript, Sass and a headless CMS."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "TypeScript",
+      "Redux",
+      "React Query",
+      "Storybook",
+      "Cypress",
+      "Accessibility",
+      "Hiring interviews"
+    ],
+    "education": [
+      {
+        "school": "Quillmere Institute of Technology",
+        "credential": "BSc Computer Science",
+        "year": 2017
+      }
+    ]
+  },
+  {
+    "name": "Mateusz Wrona",
+    "title": "Frontend Developer",
+    "location": "Kraków, Poland",
+    "email": "mateusz.wrona@example.com",
+    "summary": "TypeScript developer focused on data-heavy interfaces. I care about boring, predictable state management and fast tables.",
+    "experience": [
+      {
+        "company": "Zielony Freight Systems",
+        "role": "Frontend Developer",
+        "start": "Apr 2022",
+        "end": "Present",
+        "bullets": [
+          "Maintain the dispatcher console: React 18, TypeScript, TanStack Table.",
+          "Virtualised a 40,000-row shipment grid; scroll stays at 60 fps on office laptops.",
+          "Moved the codebase from plain JavaScript to strict TypeScript over five months.",
+          "Wrote the WebSocket reconnect logic used by every live view."
+        ]
+      },
+      {
+        "company": "Wierzbina Softworks",
+        "role": "Junior Developer",
+        "start": "Jan 2021",
+        "end": "Mar 2022",
+        "bullets": [
+          "Fixed bugs and built admin screens in React for a clinic booking product.",
+          "Wrote unit tests with Jest and reviewed pull requests from two interns."
+        ]
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "React",
+      "TanStack Table",
+      "Vite",
+      "Jest",
+      "WebSockets",
+      "GraphQL"
+    ],
+    "education": [
+      {
+        "school": "Bursztyn Technical College",
+        "credential": "Engineer's degree in Informatics",
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "name": "Camille Okonkwo",
+    "title": "Accessibility-focused Frontend Engineer",
+    "location": "Manchester, United Kingdom",
+    "email": "camille.okonkwo@example.com",
+    "summary": "I build interfaces that work with a keyboard, a screen reader and a bad train connection. Former occupational therapy assistant; that is where the accessibility habit started.",
+    "experience": [
+      {
+        "company": "Pennine Civic Digital",
+        "role": "Frontend Engineer",
+        "start": "Mar 2022",
+        "end": "Present",
+        "bullets": [
+          "Rebuilt the council tax and parking permit services as server-rendered React with Next.js.",
+          "Test every release with NVDA and VoiceOver and keep the public accessibility statement current.",
+          "Brought automated axe checks into CI; open accessibility defects fell from 74 to 6.",
+          "Pair with content designers to rewrite error messages in plain English."
+        ]
+      },
+      {
+        "company": "Fennwick Learning",
+        "role": "Web Developer",
+        "start": "Oct 2020",
+        "end": "Feb 2022",
+        "bullets": [
+          "Built quiz and video lesson components in React with captions and focus management.",
+          "Coached the content team on writing useful alternative text."
+        ]
+      },
+      {
+        "company": "Nettlegate Therapy Partners",
+        "role": "Occupational Therapy Assistant",
+        "start": "May 2016",
+        "end": "Aug 2020",
+        "bullets": [
+          "Helped adults set up assistive technology at home after strokes and injuries."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "WCAG 2.2",
+      "axe",
+      "NVDA",
+      "VoiceOver",
+      "Plain language"
+    ],
+    "education": [
+      {
+        "school": "Irwell Digital Academy",
+        "credential": "Software development diploma",
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "name": "Diego Fuentes",
+    "title": "Full-stack Engineer",
+    "location": "Santiago, Chile",
+    "email": "diego.fuentes@example.com",
+    "summary": "Full-stack engineer, mostly Node and React. Comfortable carrying a feature from the database migration to the dashboard that shows whether anyone uses it.",
+    "experience": [
+      {
+        "company": "Cordillera Energy Labs",
+        "role": "Senior Full-stack Engineer",
+        "start": "Aug 2021",
+        "end": "Present",
+        "bullets": [
+          "Run 14 Node.js services in production on Kubernetes (GKE), including Helm charts and autoscaling rules.",
+          "Built the solar farm monitoring UI in React and TypeScript with live charts.",
+          "Reduced p95 API latency from 900 ms to 210 ms with query tuning and Redis caching.",
+          "Share the on-call rotation and wrote most of the incident runbooks."
+        ]
+      },
+      {
+        "company": "Puerto Azul Software",
+        "role": "Full-stack Developer",
+        "start": "Mar 2019",
+        "end": "Jul 2021",
+        "bullets": [
+          "Developed a booking platform with React, Express and PostgreSQL.",
+          "Integrated two local payment gateways and the invoicing export."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "Kubernetes",
+      "Helm",
+      "Terraform",
+      "Spanish",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Universidad Tecnológica Ventalba",
+        "credential": "Ingeniería Civil en Computación",
+        "year": 2018
+      }
+    ]
+  },
+  {
+    "name": "Hana Kobayashi",
+    "title": "Design Systems Engineer",
+    "location": "Osaka, Japan",
+    "email": "hana.kobayashi@example.com",
+    "summary": "I sit between design and engineering and make sure a button is only built once. Bilingual in Japanese and English.",
+    "experience": [
+      {
+        "company": "Komorebi Health",
+        "role": "Design Systems Engineer",
+        "start": "Oct 2023",
+        "end": "Present",
+        "bullets": [
+          "Own the component library: 60 React components with tokens shared with Figma.",
+          "Cut the time to theme a new clinic brand from two weeks to one day.",
+          "Publish versioned releases with written migration notes and codemods."
+        ]
+      },
+      {
+        "company": "Aoba Travel Tech",
+        "role": "Frontend Engineer",
+        "start": "Apr 2021",
+        "end": "Sep 2023",
+        "bullets": [
+          "Built the hotel search and map pages in React with right-to-left and Japanese typography support.",
+          "Added Playwright tests to the booking funnel."
+        ]
+      },
+      {
+        "company": "Hoshizora Print Works",
+        "role": "Junior Web Designer",
+        "start": "Apr 2019",
+        "end": "Mar 2021",
+        "bullets": [
+          "Designed and hand-coded product pages in HTML and CSS."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "TypeScript",
+      "Design tokens",
+      "Figma",
+      "CSS architecture",
+      "Playwright",
+      "Japanese",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Tsukimori College of Arts",
+        "credential": "Diploma in Visual Communication",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "name": "Tobias Lindqvist",
+    "title": "Senior Software Engineer",
+    "location": "Gothenburg, Sweden",
+    "email": "tobias.lindqvist@example.com",
+    "summary": "Generalist with a long tail of backend work who has spent the last several years mainly in the browser. I like migrations, measurable performance work and writing things down. Comfortable being the person who reads the old code before anyone proposes replacing it, and happy to work in Swedish or English.",
+    "experience": [
+      {
+        "company": "Skarv Marine Data",
+        "role": "Senior Frontend Engineer",
+        "start": "Jan 2024",
+        "end": "Present",
+        "bullets": [
+          "Build the vessel tracking application used by harbour offices and fishing crews, written in React, TypeScript and MapLibre.",
+          "Replaced a polling design with server-sent events, which cut backend traffic by roughly 70 percent and removed a nightly restart.",
+          "Designed an offline mode so crews can file catch reports with no signal; the reports queue on the tablet and sync when the boat is back in harbour.",
+          "Write the architecture decision records for the web client and review them with the data group before any large change.",
+          "Added performance budgets to CI; the map now loads in under three seconds on a satellite link.",
+          "Pair with a marine biologist on the species identification screens so that the labels match how crews actually talk."
+        ]
+      },
+      {
+        "company": "Bokhylla Media",
+        "role": "Frontend Engineer",
+        "start": "Mar 2022",
+        "end": "Dec 2023",
+        "bullets": [
+          "Moved a subscription site from a PHP template layer to React with static generation, one section at a time over nine months.",
+          "Built the audiobook player, including resume position across devices, sleep timer and lock screen controls.",
+          "Ran A/B tests on the paywall; the clearer monthly plan page raised completed sign-ups by 12 percent.",
+          "Set up error tracking and a weekly triage that halved the number of unhandled exceptions within a quarter.",
+          "Worked with the editorial team on a preview tool so writers can check article layouts on a phone before publishing."
+        ]
+      },
+      {
+        "company": "Granitvik Insurance Group",
+        "role": "Software Engineer",
+        "start": "Aug 2021",
+        "end": "Feb 2022",
+        "bullets": [
+          "Six-month contract: built the claims photo upload flow in React with resumable uploads for customers on poor mobile connections.",
+          "Documented the handover in enough detail that the permanent staff could maintain the flow without calling me.",
+          "Wrote a small script that migrated 18,000 stored images to the new naming scheme.",
+          "Added contract tests between the upload screen and the claims API.",
+          "Presented the accessibility findings to the product owners and fixed the top ten."
+        ]
+      },
+      {
+        "company": "Vinga Ferries",
+        "role": "Web Developer",
+        "start": "Jan 2021",
+        "end": "Jul 2021",
+        "bullets": [
+          "Short contract on the timetable and ticket pages: replaced three hand-edited timetables with one generated from the planning system.",
+          "Added service disruption banners that dispatchers can publish themselves from a phone, without waiting for a developer.",
+          "Fixed the booking form for screen reader users after a passenger wrote in to say they could not choose a departure."
+        ]
+      },
+      {
+        "company": "Ljungby Robotics",
+        "role": "Systems Developer",
+        "start": "Jun 2018",
+        "end": "Dec 2020",
+        "bullets": [
+          "Ran the fleet management backend on Kubernetes in production for 200 warehouse robots, including upgrades and on-call.",
+          "Wrote Go services for task assignment and battery scheduling.",
+          "Built the internal metrics pipeline with Prometheus and Grafana.",
+          "Automated firmware rollouts with staged releases and automatic rollback.",
+          "Reduced nightly build time from 50 minutes to 14."
+        ]
+      },
+      {
+        "company": "Sandstrand Consulting",
+        "role": "Junior Developer",
+        "start": "Aug 2015",
+        "end": "May 2018",
+        "bullets": [
+          "Maintained .NET line-of-business applications for municipal clients.",
+          "Wrote SQL Server reports used by three school districts.",
+          "Took over support for a legacy timesheet system and retired it after migrating its users."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "TypeScript",
+      "MapLibre",
+      "Go",
+      "Prometheus",
+      "Grafana",
+      "C#",
+      "SQL",
+      "Swedish",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Kattegat University of Applied Science",
+        "credential": "BSc Software Engineering",
+        "year": 2015
+      }
+    ]
+  },
+  {
+    "name": "Farid Haddad",
+    "title": "Frontend Engineer, E-commerce",
+    "location": "Montreal, Canada",
+    "email": "farid.haddad@example.com",
+    "summary": "Performance-minded shop front developer. I measure first: Core Web Vitals, funnel numbers, then code.",
+    "experience": [
+      {
+        "company": "Boréal Outfitters",
+        "role": "Frontend Engineer",
+        "start": "Sep 2022",
+        "end": "Present",
+        "bullets": [
+          "Own product listing and product detail pages built with React and Next.js.",
+          "Improved mobile Largest Contentful Paint from 4.8 s to 1.9 s.",
+          "Built a cart that survives flaky connections, using optimistic updates and retries.",
+          "Localised the shop into French and Arabic, including right-to-left layout."
+        ]
+      },
+      {
+        "company": "Atelier Cirrus",
+        "role": "Web Developer",
+        "start": "Jun 2021",
+        "end": "Aug 2022",
+        "bullets": [
+          "Created custom storefronts for small brands with React and a headless commerce API.",
+          "Set up analytics dashboards that owners could actually read."
+        ]
+      },
+      {
+        "company": "Cèdre Call Centre",
+        "role": "Support Team Agent",
+        "start": "Jan 2019",
+        "end": "May 2021",
+        "bullets": [
+          "Handled about 60 customer calls a day and wrote the troubleshooting wiki."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Web Vitals",
+      "Internationalisation",
+      "French",
+      "Arabic",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Collège Mont-Verre",
+        "credential": "Attestation in web programming",
+        "year": 2021
+      }
+    ]
+  },
+  {
+    "name": "Siobhan Gallagher",
+    "title": "Data Visualisation Developer",
+    "location": "Galway, Ireland",
+    "email": "siobhan.gallagher@example.com",
+    "summary": "Ex-statistician turned frontend developer. I turn awkward datasets into charts that do not lie.",
+    "experience": [
+      {
+        "company": "Corrib Climate Analytics",
+        "role": "Visualisation Developer",
+        "start": "Jan 2023",
+        "end": "Present",
+        "bullets": [
+          "Build interactive flood-risk maps and charts with React and D3.",
+          "Render 2 million sensor readings in the browser using canvas and web workers.",
+          "Work with hydrologists to show uncertainty honestly instead of hiding it."
+        ]
+      },
+      {
+        "company": "Burren Insight",
+        "role": "Junior Frontend Developer",
+        "start": "Jun 2021",
+        "end": "Dec 2022",
+        "bullets": [
+          "Made survey reporting dashboards in React and exported them to print-ready PDF."
+        ]
+      },
+      {
+        "company": "Gannetstone Health Statistics Office",
+        "role": "Statistician",
+        "start": "Sep 2016",
+        "end": "May 2021",
+        "bullets": [
+          "Produced quarterly waiting-list reports in R and automated the charts.",
+          "Explained methods and caveats to non-technical committees."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "D3",
+      "Canvas",
+      "TypeScript",
+      "R",
+      "Statistics",
+      "SQL"
+    ],
+    "education": [
+      {
+        "school": "Glasrock University",
+        "credential": "MSc Applied Statistics",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Marguerite Achterberg",
+    "title": "Independent Web Consultant",
+    "location": "Utrecht, Netherlands",
+    "email": "marguerite.achterberg@example.com",
+    "summary": "Twenty years of building for the web, from table layouts to design tokens. These days I work solo, auditing and untangling frontends for organisations that cannot afford to rewrite them.",
+    "experience": [
+      {
+        "company": "Self-employed",
+        "role": "Web Consultant",
+        "start": "Mar 2021",
+        "end": "Present",
+        "bullets": [
+          "Audit frontend code for museums, housing associations and a regional newspaper, and deliver a ranked repair plan with effort estimates.",
+          "Modernise ageing jQuery sites in small, shippable steps so clients never face a big-bang rewrite they cannot fund.",
+          "Teach two-day workshops on semantic HTML, modern CSS layout and progressive enhancement, usually for in-house teams of one or two.",
+          "Cut one museum's ticketing page weight from 5 MB to 700 KB without changing its design.",
+          "Write plain-language reports that a board member can read in ten minutes and a developer can act on the same week.",
+          "Sit on the programme committee of a small regional web conference and coach first-time speakers.",
+          "Keep a short public checklist that clients can run themselves before every content release."
+        ]
+      },
+      {
+        "company": "Hogeschool Rijnoever",
+        "role": "Evening Lecturer, part-time",
+        "start": "Sep 2021",
+        "end": "Jun 2024",
+        "bullets": [
+          "Taught an evening course on web standards to adults changing careers, three cohorts of about twenty students each.",
+          "Replaced the written exam with a small site each student had to build, test with a screen reader and defend.",
+          "Arranged placements with four local organisations for students who finished the course.",
+          "Rewrote the course material each summer and published it under an open licence for other schools."
+        ]
+      },
+      {
+        "company": "Waterkant Publishing",
+        "role": "Principal Developer",
+        "start": "Jun 2019",
+        "end": "Feb 2021",
+        "bullets": [
+          "Designed the CSS architecture shared by eleven magazine sites, replacing eleven diverging copies of the same stylesheet.",
+          "Built the first React prototype of the article editor, tested it with six journalists and handed it to the product group.",
+          "Negotiated a performance budget with advertising sales and enforced it in the release checklist.",
+          "Wrote the style guide that new freelancers still receive on their first day, with examples of what not to do.",
+          "Replaced a proprietary video player with native HTML video and captions.",
+          "Ran a monthly clinic where editors could bring the page that annoyed them most, and fixed several on the spot."
+        ]
+      },
+      {
+        "company": "Gemeente Wilgenmeer",
+        "role": "Senior Web Developer",
+        "start": "Feb 2016",
+        "end": "May 2019",
+        "bullets": [
+          "Rebuilt the municipal website on an accessible, server-rendered template system that works without JavaScript.",
+          "Migrated 9,000 pages of content with scripted checks for broken links, missing headings and untagged images.",
+          "Passed the independent government accessibility audit at the first attempt.",
+          "Introduced version control and code review to a department that had used shared folders.",
+          "Trained 40 content editors to publish without breaking the layout.",
+          "Ran the public feedback inbox for the first six months after launch and turned recurring complaints into fixes.",
+          "Worked with the legal department to rewrite the permit pages so residents stopped phoning to ask what they meant."
+        ]
+      },
+      {
+        "company": "Molenwiek Interactive",
+        "role": "Development Manager",
+        "start": "Apr 2012",
+        "end": "Jan 2016",
+        "bullets": [
+          "Led a team of eight developers and designers delivering campaign sites and two intranets.",
+          "Hired five people and set up pairing so no client project depended on one person.",
+          "Moved the agency from Flash to HTML5 and JavaScript within eighteen months."
+        ]
+      },
+      {
+        "company": "Zeilmaker Online",
+        "role": "Web Developer",
+        "start": "Sep 2005",
+        "end": "Mar 2012",
+        "bullets": [
+          "Built booking sites for sailing schools with PHP, MySQL and early AJAX.",
+          "Maintained the hosting servers and the nightly backups.",
+          "Wrote the company's first cross-browser stylesheet framework."
+        ]
+      }
+    ],
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "jQuery",
+      "PHP",
+      "Accessibility audits",
+      "Training",
+      "Dutch",
+      "German",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Hogeschool Rijnoever",
+        "credential": "Bachelor of Communication and Multimedia Design",
+        "year": 2005
+      }
+    ]
+  },
+  {
+    "name": "Kwame Mensah",
+    "title": "Engineering Manager, Web",
+    "location": "Accra, Ghana",
+    "email": "kwame.mensah@example.com",
+    "summary": "Manager who still reads the diffs. My job is making sure a web group ships steadily and people grow while doing it.",
+    "experience": [
+      {
+        "company": "Sankofa Mobility",
+        "role": "Engineering Manager",
+        "start": "May 2022",
+        "end": "Present",
+        "bullets": [
+          "Manage a team of nine web and API engineers across two time zones.",
+          "Moved releases from monthly to several times a week by adding feature flags and trunk-based development.",
+          "Set up a career ladder and quarterly growth plans; voluntary attrition dropped to one person in two years.",
+          "Plan the roadmap with product and say no to about half of it."
+        ]
+      },
+      {
+        "company": "Volta Ledger",
+        "role": "Senior Web Developer",
+        "start": "Jan 2019",
+        "end": "Apr 2022",
+        "bullets": [
+          "Built savings group screens and the back-office reports with Angular.",
+          "Mentored three graduate hires."
+        ]
+      },
+      {
+        "company": "Osu Digital House",
+        "role": "Developer",
+        "start": "Jul 2015",
+        "end": "Dec 2018",
+        "bullets": [
+          "Wrote PHP and JavaScript applications for schools and clinics."
+        ]
+      }
+    ],
+    "skills": [
+      "Engineering management",
+      "Angular",
+      "JavaScript",
+      "Delivery planning",
+      "Coaching",
+      "Hiring"
+    ],
+    "education": [
+      {
+        "school": "Adwenpa Polytechnic University",
+        "credential": "BSc Information Technology",
+        "year": 2015
+      }
+    ]
+  },
+  {
+    "name": "Anil Deshpande",
+    "title": "Database Engineer",
+    "location": "Pune, India",
+    "email": "anil.deshpande@example.com",
+    "summary": "PostgreSQL specialist. Query plans, replication, backups that have actually been restored.",
+    "experience": [
+      {
+        "company": "Sahyadri Clearing Services",
+        "role": "Database Engineer",
+        "start": "Jul 2020",
+        "end": "Present",
+        "bullets": [
+          "Look after 30 PostgreSQL clusters holding about 12 TB of settlement data.",
+          "Moved the largest cluster from version 12 to 16 with under four minutes of downtime.",
+          "Rewrote the month-end reconciliation queries: 6 hours down to 25 minutes.",
+          "Run a restore drill every month and publish the timings."
+        ]
+      },
+      {
+        "company": "Deccan Grain Exchange",
+        "role": "Database Administrator",
+        "start": "Aug 2016",
+        "end": "Jun 2020",
+        "bullets": [
+          "Administered Oracle and PostgreSQL servers and on-premise storage.",
+          "Automated user access reviews with Python for the annual audit."
+        ]
+      }
+    ],
+    "skills": [
+      "PostgreSQL",
+      "Oracle",
+      "Python",
+      "PL/pgSQL",
+      "Replication",
+      "Backup and recovery",
+      "Linux"
+    ],
+    "education": [
+      {
+        "school": "Mutha River Institute of Engineering",
+        "credential": "BE Computer Engineering",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Lucía Ferreira",
+    "title": "Vue Developer",
+    "location": "Lisbon, Portugal",
+    "email": "lucia.ferreira@example.com",
+    "summary": "Seven years with Vue. I enjoy forms, the fiddlier the better.",
+    "experience": [
+      {
+        "company": "Tejo Seguros Digitais",
+        "role": "Frontend Developer",
+        "start": "Feb 2021",
+        "end": "Present",
+        "bullets": [
+          "Build insurance quote wizards in Vue 3, Pinia and TypeScript.",
+          "Created a schema-driven form engine now used by 23 products.",
+          "Write Vitest and Testing Library tests; coverage of the pricing rules is above 90 percent.",
+          "Translate the interface into Portuguese, Spanish and French with translators."
+        ]
+      },
+      {
+        "company": "Alfama Eventos",
+        "role": "Web Developer",
+        "start": "Jun 2019",
+        "end": "Jan 2021",
+        "bullets": [
+          "Developed ticket sales pages with Vue 2 and Laravel."
+        ]
+      }
+    ],
+    "skills": [
+      "Vue",
+      "Pinia",
+      "Nuxt",
+      "TypeScript",
+      "Vitest",
+      "Laravel",
+      "Portuguese",
+      "Spanish",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Instituto Politécnico da Ribeira",
+        "credential": "Licenciatura em Engenharia Informática",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "name": "Ahmed Nasser",
+    "title": "Angular Developer",
+    "location": "Cairo, Egypt",
+    "email": "ahmed.nasser@example.com",
+    "summary": "Enterprise frontend developer with a banking background. Careful with money fields, patient with old systems.",
+    "experience": [
+      {
+        "company": "Nile Delta Banking Software",
+        "role": "Senior Angular Developer",
+        "start": "Mar 2020",
+        "end": "Present",
+        "bullets": [
+          "Develop the corporate internet banking portal with Angular and RxJS.",
+          "Upgraded the application across five major Angular versions without a release freeze.",
+          "Implemented maker-checker approval screens for payroll files.",
+          "Review security findings from penetration tests and fix the frontend ones."
+        ]
+      },
+      {
+        "company": "Sedgeboat ERP House",
+        "role": "Software Developer",
+        "start": "Sep 2016",
+        "end": "Feb 2020",
+        "bullets": [
+          "Built inventory modules with AngularJS and Java Spring services."
+        ]
+      }
+    ],
+    "skills": [
+      "Angular",
+      "RxJS",
+      "TypeScript",
+      "Java",
+      "Spring",
+      "OAuth",
+      "Arabic",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Nujoom Valley Technical University",
+        "credential": "BSc Computer and Systems Engineering",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Mei-Ling Chou",
+    "title": "Junior Frontend Developer",
+    "location": "Taipei, Taiwan",
+    "email": "meiling.chou@example.com",
+    "summary": "I was a pastry chef for six years and now I write interfaces. Same attention to layers. Looking for a team where I can keep learning.",
+    "experience": [
+      {
+        "company": "Jade Orchard Apps",
+        "role": "Junior Frontend Developer",
+        "start": "Jan 2026",
+        "end": "Present",
+        "bullets": [
+          "Build screens for a restaurant reservation product in React with TypeScript.",
+          "Fixed 40 small layout and form bugs in my first three months.",
+          "Started writing component tests with Testing Library."
+        ]
+      },
+      {
+        "company": "Osmanthus Bakehouse",
+        "role": "Pastry Chef",
+        "start": "Mar 2018",
+        "end": "Feb 2024",
+        "bullets": [
+          "Planned daily production for a shop serving 300 customers and trained two apprentices."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "JavaScript",
+      "TypeScript",
+      "HTML",
+      "CSS",
+      "Git",
+      "Mandarin",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Pebblefern Code School",
+        "credential": "Nine-month web development bootcamp, including a React capstone",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "name": "Jonah Whitfield",
+    "title": "Web Developer",
+    "location": "Asheville, United States",
+    "email": "jonah.whitfield@example.com",
+    "summary": "Small-team web developer. I have been curious about infrastructure lately and have started taking courses.",
+    "experience": [
+      {
+        "company": "Blue Ridge Makers Cooperative",
+        "role": "Web Developer",
+        "start": "Apr 2023",
+        "end": "Present",
+        "bullets": [
+          "Build the member portal with Svelte and SvelteKit.",
+          "Added online class booking and card payments; front-desk phone bookings fell by half.",
+          "Keep the whole thing running on a managed platform so nobody has to babysit servers."
+        ]
+      },
+      {
+        "company": "Hollow Creek Tourism Board",
+        "role": "Frontend Developer",
+        "start": "Feb 2021",
+        "end": "Feb 2023",
+        "bullets": [
+          "Made trail guides and event calendars in React with an interactive map.",
+          "Optimised photography for visitors on weak rural connections."
+        ]
+      }
+    ],
+    "skills": [
+      "Svelte",
+      "SvelteKit",
+      "React",
+      "JavaScript",
+      "CSS",
+      "Stripe integration",
+      "Docker"
+    ],
+    "education": [
+      {
+        "school": "Online professional certificate",
+        "credential": "Kubernetes Fundamentals, a 40-hour course with lab exercises",
+        "year": 2025
+      },
+      {
+        "school": "French Broad Community College",
+        "credential": "Associate degree in Web Technologies",
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "name": "Olumide Adebayo",
+    "title": "Mobile Developer",
+    "location": "Lagos, Nigeria",
+    "email": "olumide.adebayo@example.com",
+    "summary": "Mobile developer: native iOS first, some cross-platform, a little web when the team needs it.",
+    "experience": [
+      {
+        "company": "Harmattan Parcel Co",
+        "role": "Mobile Developer",
+        "start": "Jan 2026",
+        "end": "Present",
+        "bullets": [
+          "Own the courier app release process: store submissions, staged rollouts and rollback decisions.",
+          "Rebuilt the proof-of-delivery camera screen in SwiftUI so it works with gloves and in bright sun."
+        ]
+      },
+      {
+        "company": "Kolanut Remit",
+        "role": "Mobile Developer",
+        "start": "Jul 2024",
+        "end": "Dec 2025",
+        "bullets": [
+          "Built the send-money and receipts flows in React Native with TypeScript.",
+          "Wrote native modules for biometric login on iOS and Android."
+        ]
+      },
+      {
+        "company": "Lagoon Health",
+        "role": "iOS Developer",
+        "start": "Jan 2020",
+        "end": "Jun 2024",
+        "bullets": [
+          "Developed a pharmacy pickup app in Swift and SwiftUI with 80,000 monthly users.",
+          "Raised crash-free sessions from 96.5 to 99.7 percent.",
+          "Built the small HTML and JavaScript help centre shown inside the app."
+        ]
+      }
+    ],
+    "skills": [
+      "Swift",
+      "SwiftUI",
+      "React Native",
+      "TypeScript",
+      "Kotlin basics",
+      "Fastlane"
+    ],
+    "education": [
+      {
+        "school": "Kobalt Lagoon Institute of Computing",
+        "credential": "Higher National Diploma in Computer Science",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "name": "Sofia Petrova",
+    "title": "Quality Automation Engineer",
+    "location": "Sofia, Bulgaria",
+    "email": "sofia.petrova@example.com",
+    "summary": "Tester who codes. I would rather delete a flaky test than retry it.",
+    "experience": [
+      {
+        "company": "Vitosha Booking",
+        "role": "Quality Automation Engineer",
+        "start": "Nov 2021",
+        "end": "Present",
+        "bullets": [
+          "Wrote 420 Playwright tests in TypeScript covering search, payment and cancellation.",
+          "Took the pipeline flake rate from 9 percent to under 1 percent.",
+          "Fix front-end bugs in the HTML and CSS myself when they are small.",
+          "Run exploratory testing sessions with support staff before big releases."
+        ]
+      },
+      {
+        "company": "Rila Game Studio",
+        "role": "Manual Tester",
+        "start": "Apr 2019",
+        "end": "Oct 2021",
+        "bullets": [
+          "Tested puzzle games on 14 devices and wrote reproducible bug reports."
+        ]
+      }
+    ],
+    "skills": [
+      "Playwright",
+      "TypeScript",
+      "API testing",
+      "CI pipelines",
+      "HTML",
+      "CSS",
+      "Bulgarian",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Lyulyak Humanities University",
+        "credential": "BA Linguistics",
+        "year": 2018
+      }
+    ]
+  },
+  {
+    "name": "Rafael Moreira",
+    "title": "UX Designer and Prototyper",
+    "location": "Recife, Brazil",
+    "email": "rafael.moreira@example.com",
+    "summary": "Designer who prototypes in real code so that research sessions test something honest.",
+    "experience": [
+      {
+        "company": "Capibaribe Labs",
+        "role": "Product Designer",
+        "start": "May 2022",
+        "end": "Present",
+        "bullets": [
+          "Interview farmers and cooperative buyers, then prototype ordering flows in HTML, CSS and a little JavaScript.",
+          "Ran 50 usability sessions; the redesigned order form cut completion time from 7 minutes to 3.",
+          "Maintain the Figma library and write its usage notes."
+        ]
+      },
+      {
+        "company": "Agência Maracatu",
+        "role": "Visual Designer",
+        "start": "Jan 2018",
+        "end": "Apr 2022",
+        "bullets": [
+          "Designed campaigns and landing pages for cultural festivals."
+        ]
+      }
+    ],
+    "skills": [
+      "User research",
+      "Figma",
+      "Prototyping",
+      "HTML",
+      "CSS",
+      "Service design",
+      "Portuguese",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Faculdade Marévia de Design",
+        "credential": "Bachelor of Design",
+        "year": 2017
+      }
+    ]
+  },
+  {
+    "name": "Noor Al-Amin",
+    "title": "CMS and Shop Developer",
+    "location": "Amman, Jordan",
+    "email": "noor.alamin@example.com",
+    "summary": "Freelancer for small businesses. Fast turnarounds, plain explanations, sites the owner can update.",
+    "experience": [
+      {
+        "company": "Self-employed",
+        "role": "Freelance Web Developer",
+        "start": "Mar 2020",
+        "end": "Present",
+        "bullets": [
+          "Delivered more than 70 WordPress and Shopify sites for cafés, clinics and craft sellers.",
+          "Write custom themes and plugins in PHP and JavaScript.",
+          "Rescue hacked sites and set up backups and two-factor login afterwards.",
+          "Offer monthly care plans to 25 clients."
+        ]
+      },
+      {
+        "company": "Petra Road Printing",
+        "role": "Prepress Technician",
+        "start": "Aug 2016",
+        "end": "Feb 2020",
+        "bullets": [
+          "Prepared Arabic and English layouts for print."
+        ]
+      }
+    ],
+    "skills": [
+      "WordPress",
+      "Shopify Liquid",
+      "PHP",
+      "JavaScript",
+      "CSS",
+      "SEO",
+      "Arabic",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Jabal Community Institute",
+        "credential": "Diploma in Graphic Technology",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Ethan Blackwood",
+    "title": "Creative Developer",
+    "location": "Melbourne, Australia",
+    "email": "ethan.blackwood@example.com",
+    "summary": "I make the strange, shiny bits: 3D product viewers, museum installations, shaders at midnight.",
+    "experience": [
+      {
+        "company": "Paperbark Interactive",
+        "role": "Creative Developer",
+        "start": "Feb 2020",
+        "end": "Present",
+        "bullets": [
+          "Build WebGL experiences with three.js and custom GLSL shaders.",
+          "Created a furniture configurator that runs at 60 fps on mid-range phones.",
+          "Installed a touch-wall exhibit for a maritime museum that survived 200,000 visitors.",
+          "Compress models and textures so a scene loads in under four seconds."
+        ]
+      },
+      {
+        "company": "Yarra Motion Co",
+        "role": "Motion Designer",
+        "start": "Jan 2017",
+        "end": "Jan 2020",
+        "bullets": [
+          "Animated explainer videos and banner ads with After Effects and JavaScript."
+        ]
+      }
+    ],
+    "skills": [
+      "three.js",
+      "WebGL",
+      "GLSL",
+      "JavaScript",
+      "Blender",
+      "Animation"
+    ],
+    "education": [
+      {
+        "school": "Wattlecrane School of Media",
+        "credential": "Bachelor of Animation",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Thanh Nguyen",
+    "title": "Product Engineer",
+    "location": "Da Nang, Vietnam",
+    "email": "thanh.nguyen@example.com",
+    "summary": "Elixir enthusiast. Small teams, real-time features, short feedback loops.",
+    "experience": [
+      {
+        "company": "Han River Logistics Cloud",
+        "role": "Product Engineer",
+        "start": "Mar 2021",
+        "end": "Present",
+        "bullets": [
+          "Build live delivery tracking with Elixir, Phoenix and LiveView.",
+          "Handle 15,000 concurrent driver connections on three servers.",
+          "Designed the event log that makes disputed deliveries easy to replay.",
+          "Write the small JavaScript hooks that LiveView needs for maps and the camera."
+        ]
+      },
+      {
+        "company": "Marble Mountain Software",
+        "role": "Backend Developer",
+        "start": "Aug 2018",
+        "end": "Feb 2021",
+        "bullets": [
+          "Developed Ruby on Rails APIs for a tutoring marketplace."
+        ]
+      }
+    ],
+    "skills": [
+      "Elixir",
+      "Phoenix LiveView",
+      "Ruby on Rails",
+      "PostgreSQL",
+      "JavaScript",
+      "Vietnamese",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Central Coast University of Science",
+        "credential": "BSc Information Systems",
+        "year": 2018
+      }
+    ]
+  },
+  {
+    "name": "Arjun Mehta",
+    "title": "Frontend Developer and Former Teacher",
+    "location": "Leicester, United Kingdom",
+    "email": "arjun.mehta@example.com",
+    "summary": "Taught secondary school maths for eight years before moving into software. I explain things well and I finish what I start.",
+    "experience": [
+      {
+        "company": "Soar Valley Education Tools",
+        "role": "Frontend Developer",
+        "start": "Sep 2024",
+        "end": "Present",
+        "bullets": [
+          "Build homework and marking screens with TypeScript and web components.",
+          "Turn teacher feedback into small weekly improvements.",
+          "Mentor one placement student through their first pull requests."
+        ]
+      },
+      {
+        "company": "Thrushfield Academy Trust",
+        "role": "Mathematics Teacher",
+        "start": "Sep 2016",
+        "end": "Jul 2024",
+        "bullets": [
+          "Taught classes of 30 and wrote the department's revision website in HTML and JavaScript."
+        ]
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "Web components",
+      "HTML",
+      "CSS",
+      "Teaching",
+      "Documentation"
+    ],
+    "education": [
+      {
+        "school": "Ashwillow College of Education",
+        "credential": "PGCE Secondary Mathematics",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "name": "Gabriel Tremblay",
+    "title": "Java Developer",
+    "location": "Québec City, Canada",
+    "email": "gabriel.tremblay@example.com",
+    "summary": "Backend developer who does not mind rendering a page. Government and utilities.",
+    "experience": [
+      {
+        "company": "Hydrographie Saint-Laurent",
+        "role": "Software Developer",
+        "start": "Jan 2019",
+        "end": "Present",
+        "bullets": [
+          "Build permit processing services with Java 21 and Spring Boot.",
+          "Render the public forms with Thymeleaf and a modest amount of JavaScript.",
+          "Containerised the test environment with Docker Compose so new hires start in an hour.",
+          "Integrated electronic signatures for harbour mooring applications."
+        ]
+      },
+      {
+        "company": "Plaines Utility Board",
+        "role": "Programmer Analyst",
+        "start": "May 2013",
+        "end": "Dec 2018",
+        "bullets": [
+          "Maintained billing batch jobs in Java and PL/SQL."
+        ]
+      }
+    ],
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Thymeleaf",
+      "PostgreSQL",
+      "Docker Compose",
+      "French",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Université du Cap-Diamant",
+        "credential": "Baccalauréat en informatique",
+        "year": 2013
+      }
+    ]
+  },
+  {
+    "name": "Aisha Karimi",
+    "title": "Frontend Developer",
+    "location": "Berlin, Germany",
+    "email": "aisha.karimi@example.com",
+    "summary": "Frontend developer by day, homelab tinkerer by night. Interested in roles that stretch me toward platform work.",
+    "experience": [
+      {
+        "company": "Spreefunk Audio",
+        "role": "Frontend Developer",
+        "start": "Mar 2025",
+        "end": "Present",
+        "bullets": [
+          "Rewrite the podcast publishing tool from Ember to React, one route at a time.",
+          "Built the waveform editor for trimming adverts.",
+          "Added keyboard shortcuts that producers now use for most edits."
+        ]
+      },
+      {
+        "company": "Lindenhof Ticketing",
+        "role": "Web Developer",
+        "start": "Jun 2020",
+        "end": "Feb 2025",
+        "bullets": [
+          "Developed seat selection and box office screens with Ember and TypeScript."
+        ]
+      },
+      {
+        "company": "Personal project",
+        "role": "Homelab",
+        "start": "Feb 2025",
+        "end": "Present",
+        "bullets": [
+          "Run a three-node Kubernetes cluster on old mini PCs at home for photo backup and experiments. Not used at work."
+        ]
+      }
+    ],
+    "skills": [
+      "React",
+      "Ember",
+      "TypeScript",
+      "Web Audio",
+      "Linux",
+      "German",
+      "Farsi",
+      "English"
+    ],
+    "education": [
+      {
+        "school": "Havel Fachhochschule",
+        "credential": "BSc Media Informatics",
+        "year": 2020
+      }
+    ]
+  }
+]
