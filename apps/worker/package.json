@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./worker": "./src/worker.ts",
+    "./processResume": "./src/processResume.ts",
     "./extract": "./src/extract/pdf.ts"
   },
   "scripts": {
